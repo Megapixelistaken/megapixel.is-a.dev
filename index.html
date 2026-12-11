@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MegaPixel | Gabriel</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="MegaPixel (Gabriel). Developer. Projects and contact.">
+  <meta name="theme-color" content="#0a0a0b">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --panel: #111113;
+      --line: #212125;
+      --text: #ececee;
+      --muted: #8b8b93;
+      --red: #ff3b47;
+      --red-dim: rgba(255, 59, 71, 0.12);
+      --red-hover: #ff525d;
+      --hover: rgba(236, 236, 238, 0.04);
+      --ease: cubic-bezier(.2, .7, .2, 1);
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 50px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ::selection {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    #trail {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      transition: transform .3s var(--ease);
+      background: rgba(10, 10, 11, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    nav.hide {
+      transform: translateY(-100%);
+    }
+
+    nav .wrap {
+      max-width: none;
+      padding: 0;
+      display: flex;
+      height: 38px;
+    }
+
+    .links {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .links a {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px solid var(--line);
+      transition: background-color .15s var(--ease), color .15s var(--ease);
+    }
+
+    .links a:first-child {
+      border-left: none;
+    }
+
+    .links a.brand {
+      flex: none;
+      padding: 0 20px;
+    }
+
+    .links a.brand:hover {
+      color: var(--text);
+    }
+
+    .links a:hover,
+    .links a:focus-visible {
+      color: var(--text);
+      background: var(--hover);
+    }
+
+    .links a:focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: -2px;
+    }
+
+    .hero {
+      padding: 64px 0 56px;
+    }
+
+    .term {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+    }
+
+    .term-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot.close {
+      background: #ff5f57;
+    }
+
+    .dot.min {
+      background: #febc2e;
+    }
+
+    .dot.max {
+      background: #28c840;
+    }
+
+    .term-title {
+      margin-left: 10px;
+    }
+
+    .term-body {
+      padding: 24px;
+      font-family: var(--mono);
+      font-size: 14px;
+      min-height: 190px;
+      overflow-wrap: anywhere;
+    }
+
+    .line {
+      margin-bottom: 4px;
+      white-space: pre-wrap;
+    }
+
+    .prompt {
+      color: var(--red);
+    }
+
+    .out {
+      color: var(--muted);
+    }
+
+    .out b {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1em;
+      background: var(--red);
+      vertical-align: -2px;
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      to {
+        visibility: hidden;
+      }
+    }
+
+    h1 {
+      margin-top: 48px;
+      font-size: clamp(34px, 7vw, 56px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+    }
+
+    .sub {
+      margin-top: 12px;
+      max-width: 480px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .cta {
+      margin-top: 32px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 500;
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      transition:
+        transform .12s var(--ease),
+        background-color .15s var(--ease),
+        border-color .15s var(--ease),
+        color .15s var(--ease);
+    }
+
+    .btn.primary {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .btn:hover {
+      border-color: #34343a;
+      background: #18181b;
+    }
+
+    .btn.primary:hover {
+      background: var(--red-hover);
+      border-color: var(--red-hover);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+
+    .btn:active {
+      transform: scale(.98);
+    }
+
+    section {
+      padding: 56px 0;
+      border-top: 1px solid var(--line);
+      scroll-margin-top: 50px;
+    }
+
+    .label {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--red);
+      margin-bottom: 16px;
+    }
+
+    .label::before {
+      content: "~/";
+      color: var(--muted);
+    }
+
+    section p {
+      color: var(--muted);
+      max-width: 620px;
+    }
+
+    section p + p {
+      margin-top: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color .15s var(--ease), border-color .15s var(--ease), background-color .15s var(--ease);
+    }
+
+    .tab:hover {
+      color: var(--text);
+      border-color: #34343a;
+    }
+
+    .tab.on {
+      color: var(--red);
+      border-color: var(--red);
+      background: var(--red-dim);
+    }
+
+    .note {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .song {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .song-name {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .cmd {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      min-width: 0;
+    }
+
+    .cmd code {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .cmd code::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    .cmd code:hover,
+    .cmd code:focus-visible {
+      scrollbar-width: thin;
+      scrollbar-color: var(--red) var(--bg);
+    }
+
+    .cmd code:hover::-webkit-scrollbar,
+    .cmd code:focus-visible::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .cmd code:hover::-webkit-scrollbar-thumb,
+    .cmd code:focus-visible::-webkit-scrollbar-thumb {
+      background: var(--red);
+      border-radius: 6px;
+    }
+
+    .cmd code:hover::-webkit-scrollbar-track,
+    .cmd code:focus-visible::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    .cmd code .p {
+      color: var(--red);
+    }
+
+    .copy {
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color .15s var(--ease), background-color .15s var(--ease);
+    }
+
+    .copy:hover {
+      border-color: #34343a;
+      background: var(--hover);
+    }
+
+    .copy:focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+
+    .status {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer {
+      padding: 32px 0 56px;
+      border-top: 1px solid var(--line);
+    }
+
+    footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    footer,
+    footer a {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+
+    .links {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .links a {
+      flex: 1 0 auto;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+
+    .links a.brand {
+      flex: none;
+      padding: 0 20px;
+    }
+
+    @media (max-width: 520px) {
+      .links {
+        font-size: 12px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .links::-webkit-scrollbar {
+        display: none;
+      }
+
+      .links a {
+        flex: none;
+        padding: 0 16px;
+        white-space: nowrap;
+      }
+
+      .links a.brand {
+        padding: 0 16px;
+      }
+
+      .hero {
+        padding-top: 40px;
+      }
+
+      .term-body {
+        padding: 20px 16px;
+        font-size: 12.5px;
+      }
+
+      .btn {
+        padding: 12px 20px;
+        font-size: 14px;
+      }
+
+      .cmd {
+        gap: 6px;
+      }
+
+      .cmd code {
+        font-size: 11px;
+        padding: 10px 8px;
+      }
+
+      .copy {
+        padding: 0 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .cursor {
+        animation: none;
+      }
+
+      .card,
+      .btn,
+      nav {
+        transition: none;
+      }
+
+      .btn:active {
+        transform: none;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<nav>
+  <div class="wrap">
+    <div class="links">
+      <a class="brand" href="#top"><img src="/assets/logo.svg" alt="megapixel" width="103" height="18"></a>
+      <a href="#about">About</a>
+      <a href="#player">Terminal Player</a>
+      <a href="#rumblesound">RumbleSound</a>
+      <a href="#remote-remote-car">Remote Remote Car</a>
+      <a href="#openbanner">OpenBanner</a>
+      <a href="#gta6-port">GTA 6 Port</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <div class="wrap">
+
+      <div class="term" aria-label="Terminal introduction">
+        <div class="term-bar">
+          <span class="dot close"></span>
+          <span class="dot min"></span>
+          <span class="dot max"></span>
+          <span class="term-title">megapixel@dev: ~</span>
+        </div>
+        <div class="term-body" id="term"></div>
+      </div>
+
+      <h1>Gabriel, aka megapixel</h1>
+      <p class="sub">I write code. This is where my stuff lives.</p>
+
+      <div class="cta">
+        <a class="btn" href="#player">Terminal Player</a>
+        <a class="btn" href="#rumblesound">RumbleSound</a>
+        <a class="btn" href="#remote-remote-car">Remote Remote Car</a>
+        <a class="btn" href="#openbanner">OpenBanner</a>
+        <a class="btn" href="#gta6-port">GTA 6 Port</a>
+      </div>
+
+    </div>
+  </header>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="label">About</div>
+      <p>
+        I'm Gabriel, and I go by megapixel online. I'm a developer and i break stuff.
+      </p>
+    </div>
+  </section>
+
+  <section id="player">
+    <div class="wrap">
+      <div class="label">Terminal Player</div>
+      <p>
+        Videos as ANSI art, with audio, streamed straight into your terminal.
+        Pick one, copy the command, and paste it.
+      </p>
+
+      <div class="tabs">
+        <button class="tab" type="button" data-mode="unix">Mac / Linux</button>
+        <button class="tab" type="button" data-mode="win">Windows</button>
+      </div>
+
+      <div class="note" id="os-note"></div>
+      <div id="songs">
+        <p class="status">Loading songs...</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rumblesound">
+    <div class="wrap">
+      <div class="label">RumbleSound</div>
+      <p>
+        Put a PS5 controller on the table and the table plays your song through its rumble motors.
+        Plug the controller in with USB, make it your Windows default sound output, then press Start.
+      </p>
+
+      <iframe id="rumblesound-app" src="/rumblesound/?embed" title="RumbleSound"
+        allow="hid; microphone; speaker-selection; autoplay"
+        style="display:block; width:100%; height:700px; border:0; margin-top:16px; background:transparent;"></iframe>
+      <script>
+        (function () {
+          var f = document.getElementById("rumblesound-app");
+          function fit() {
+            try { f.style.height = Math.ceil(f.contentDocument.querySelector("main").getBoundingClientRect().height) + 2 + "px"; } catch (e) {}
+          }
+          f.addEventListener("load", function () {
+            fit();
+            try { new ResizeObserver(fit).observe(f.contentDocument.querySelector("main")); } catch (e) { setInterval(fit, 1000); }
+          });
+        })();
+      </script>
+    </div>
+  </section>
+
+  <section id="remote-remote-car">
+    <div class="wrap">
+      <div class="label">Remote Remote Car</div>
+      <p>
+        Drive a PS5 controller around the table with nothing but its own vibration motors.
+        Turn it face down on a sheet of paper, plug it in with USB, make it your Windows default sound output, then press Start.
+      </p>
+
+      <iframe id="remote-remote-car-app" src="/remote-remote-car/?embed" title="Remote Remote Car"
+        allow="hid; autoplay"
+        style="display:block; width:100%; height:600px; border:0; margin-top:16px; background:transparent;"></iframe>
+      <script>
+        (function () {
+          var f = document.getElementById("remote-remote-car-app");
+          function fit() {
+            try { f.style.height = Math.ceil(f.contentDocument.querySelector("main").getBoundingClientRect().height) + 2 + "px"; } catch (e) {}
+          }
+          f.addEventListener("load", function () {
+            fit();
+            try { new ResizeObserver(fit).observe(f.contentDocument.querySelector("main")); } catch (e) { setInterval(fit, 1000); }
+          });
+        })();
+      </script>
+    </div>
+  </section>
+
+  <section id="openbanner">
+    <div class="wrap">
+      <div class="label">OpenBanner</div>
+      <p>
+        Free, open-source YouTube banners with a subscriber counter that updates itself.
+        Make one from scratch, or add a counter to the banner you already have.
+      </p>
+
+      <div class="cta">
+        <a class="btn" href="/openbanner/">Open OpenBanner</a>
+        <a class="btn" href="https://github.com/Megapixelistaken/openbanner" target="_blank" rel="noopener noreferrer">Source code</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="gta6-port">
+    <div class="wrap">
+      <div class="label">GTA 6 Port</div>
+      <p>
+        A game launch that runs in your browser: set up a controller or keyboard, turn up the sound, and press play.
+        Unofficial, and not affiliated with Rockstar Games or Take-Two.
+      </p>
+
+      <div class="cta">
+        <a class="btn" href="/gta6-port/">Play</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="label">Contact</div>
+      <p>Message me anywhere below.</p>
+
+      <div class="cta">
+        <a class="btn" href="mailto:ny348575@gmail.com">Email</a>
+        <a class="btn" href="https://github.com/Megapixelistaken" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn" href="https://discord.com/users/megapixelistaken" target="_blank" rel="noopener noreferrer">Discord</a>
+        <a class="btn" href="https://www.youtube.com/@megapixelistaken" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> megapixel</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+
+  var script = [
+    { cmd: "whoami", out: "<b>megapixel</b> (Gabriel)" },
+    { cmd: "cat role.txt", out: "<b>Developer</b>" }
+  ];
+
+  var term = document.getElementById("term");
+
+  function addLine(html) {
+    var d = document.createElement("div");
+    d.className = "line";
+    d.innerHTML = html;
+    term.appendChild(d);
+    return d;
+  }
+
+  function finish() {
+    addLine('<span class="prompt">megapixel@dev:~$</span> <span class="cursor"></span>');
+  }
+
+  function run(i) {
+    if (i >= script.length) {
+      finish();
+      return;
+    }
+
+    var step = script[i];
+    var line = addLine('<span class="prompt">megapixel@dev:~$</span> <span class="typed"></span>');
+    var typed = line.querySelector(".typed");
+    var n = 0;
+
+    (function type() {
+      typed.textContent = step.cmd.slice(0, ++n);
+
+      if (n < step.cmd.length) {
+        return setTimeout(type, 55);
+      }
+
+      setTimeout(function () {
+        addLine('<span class="out">' + step.out + "</span>");
+        setTimeout(function () {
+          run(i + 1);
+        }, 350);
+      }, 250);
+    })();
+  }
+
+  if (reduce) {
+    script.forEach(function (s) {
+      addLine('<span class="prompt">megapixel@dev:~$</span> ' + s.cmd);
+      addLine('<span class="out">' + s.out + "</span>");
+    });
+
+    finish();
+  } else {
+    run(0);
+  }
+
+
+  (function () {
+    var API = "https://megapixel.is-a.dev";
+    var box = document.getElementById("songs");
+    var note = document.getElementById("os-note");
+    var tabs = document.querySelectorAll(".tab");
+    var songs = [];
+    var mode = /windows/i.test(navigator.userAgent) ? "win" : "unix";
+
+    function cmdFor(name) {
+      var n = encodeURIComponent(name);
+      return mode === "win"
+        ? 'cmd.exe /c "curl.exe -sNL ' + API + "/cmd/" + n + ' | cmd.exe /q"'
+        : "curl -sNL " + API + "/sh/" + n + " | bash";
+    }
+
+    function copy(text, btn) {
+      function done() {
+        btn.textContent = "Copied";
+        setTimeout(function () {
+          btn.textContent = "Copy";
+        }, 1500);
+      }
+
+      function fail() {
+        btn.textContent = "Failed";
+        setTimeout(function () {
+          btn.textContent = "Copy";
+        }, 1500);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fail);
+      } else {
+        var t = document.createElement("textarea");
+        t.value = text;
+        document.body.appendChild(t);
+        t.select();
+
+        try {
+          if (document.execCommand("copy")) {
+            done();
+          } else {
+            fail();
+          }
+        } catch (e) {
+          fail();
+        }
+
+        document.body.removeChild(t);
+      }
+    }
+
+    function render() {
+      note.textContent = mode === "win"
+        ? "Press Win + R, paste the command, and press Enter."
+        : "Paste the command into your terminal.";
+
+      tabs.forEach(function (t) {
+        t.classList.toggle("on", t.dataset.mode === mode);
+      });
+
+      box.textContent = "";
+
+      songs.forEach(function (s) {
+        var row = document.createElement("div");
+        row.className = "song";
+
+        var nm = document.createElement("div");
+        nm.className = "song-name";
+        nm.textContent = s.name;
+
+        var line = document.createElement("div");
+        line.className = "cmd";
+
+        var code = document.createElement("code");
+        code.tabIndex = 0;
+        code.setAttribute("aria-label", "Terminal command. Hover to show the scrollbar.");
+
+        var p = document.createElement("span");
+        p.className = "p";
+        p.textContent = mode === "win" ? "> " : "$ ";
+
+        code.appendChild(p);
+        code.appendChild(document.createTextNode(cmdFor(s.name)));
+
+        var b = document.createElement("button");
+        b.className = "copy";
+        b.type = "button";
+        b.textContent = "Copy";
+        b.setAttribute("aria-label", "Copy command for " + s.name);
+
+        b.addEventListener("click", function () {
+          copy(cmdFor(s.name), b);
+        });
+
+        line.appendChild(code);
+        line.appendChild(b);
+
+        row.appendChild(nm);
+        row.appendChild(line);
+
+        box.appendChild(row);
+      });
+    }
+
+    function status(msg) {
+      box.textContent = "";
+
+      var p = document.createElement("p");
+      p.className = "status";
+      p.textContent = msg;
+
+      box.appendChild(p);
+    }
+
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        mode = t.dataset.mode;
+        render();
+      });
+    });
+
+    var ctl = new AbortController();
+    var timer = setTimeout(function () {
+      ctl.abort();
+    }, 10000);
+
+    fetch(API + "/songs", { signal: ctl.signal })
+      .then(function (r) {
+        if (!r.ok) {
+          throw new Error("HTTP " + r.status);
+        }
+
+        return r.json();
+      })
+      .then(function (j) {
+        clearTimeout(timer);
+        songs = j.songs || [];
+
+        if (!songs.length) {
+          status("Nothing here yet.");
+          return;
+        }
+
+        render();
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        status("Can't reach the server right now. Try again in a bit.");
+      });
+  })();
+
+
+  (function () {
+    var nav = document.querySelector("nav");
+    var lastY = window.scrollY;
+
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY;
+
+      if (y > lastY && y > 80) {
+        nav.classList.add("hide");
+      } else if (y < lastY) {
+        nav.classList.remove("hide");
+      }
+
+      lastY = y;
+    }, { passive: true });
+
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "mouse" && e.clientY < 40) {
+        nav.classList.remove("hide");
+      }
+    });
+  })();
+
+
+  (function () {
+    if (reduce) return;
+
+    var canvas = document.getElementById("trail");
+    var ctx = canvas.getContext("2d");
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var GRID = 12;
+    var FADE = 0.016;
+    var pts = [];
+    var running = false;
+    var lastCell = "";
+
+    function resize() {
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    var lastX = null;
+    var lastY = null;
+
+    function addCell(x, y) {
+      var cx = Math.floor(x / GRID) * GRID;
+      var cy = Math.floor(y / GRID) * GRID;
+      var key = cx + "," + cy;
+
+      if (key === lastCell) return;
+
+      lastCell = key;
+      pts.push({ x: cx, y: cy, life: 1 });
+    }
+
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+
+      if (lastX !== null) {
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        var steps = Math.min(40, Math.ceil(Math.hypot(dx, dy) / (GRID / 2)));
+
+        for (var i = 1; i <= steps; i++) {
+          addCell(
+            lastX + dx * i / steps,
+            lastY + dy * i / steps
+          );
+        }
+      } else {
+        addCell(e.clientX, e.clientY);
+      }
+
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      if (!running && pts.length) {
+        running = true;
+        requestAnimationFrame(tick);
+      }
+    });
+
+    document.addEventListener("mouseleave", function () {
+      lastX = null;
+      lastY = null;
+    });
+
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (var i = pts.length - 1; i >= 0; i--) {
+        var p = pts[i];
+        p.life -= FADE;
+
+        if (p.life <= 0) {
+          pts.splice(i, 1);
+          continue;
+        }
+
+        var s = GRID * p.life;
+        var off = (GRID - s) / 2;
+
+        ctx.globalAlpha = p.life * 0.6;
+        ctx.fillStyle = "#e0343f";
+        ctx.fillRect(p.x + off, p.y + off, s, s);
+      }
+
+      ctx.globalAlpha = 1;
+
+      if (pts.length) {
+        requestAnimationFrame(tick);
+      } else {
+        running = false;
+      }
+    }
+  })();
+</script>
+
+</body>
+</html>

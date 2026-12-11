@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#0a0a0b}
+  #art{position:relative;width:2560px;height:1440px;background:#0a0a0b;overflow:hidden}
+  canvas{position:absolute;inset:0}
+  .safe{position:absolute;left:507px;top:508px;width:1546px;height:424px;display:flex;align-items:center;justify-content:center;gap:72px}
+  .col{display:flex;flex-direction:column;gap:28px}
+  .word{font:500 140px/1 "JetBrains Mono",monospace;color:#ececee;letter-spacing:-0.01em;display:flex;align-items:center}
+  .cur{display:inline-block;width:74px;height:140px;background:#ff3b47;margin-left:14px}
+  .tag{font:400 36px/1.2 "JetBrains Mono",monospace;color:#8b8b93;padding-left:6px}
+  .tag b{color:#ececee;font-weight:500}
+  .dot{color:#ff3b47;padding:0 14px}
+  .bar{display:flex;align-items:center;gap:28px;padding-left:6px}
+  .cells{display:flex;gap:8px}
+  .cells i{width:34px;height:34px;background:#4a4a51}
+  .cells i.on{background:#ff3b47}
+  .bar b{font:500 40px/1 "JetBrains Mono",monospace;color:#ececee}
+</style></head>
+<body>
+<div id="art">
+  <canvas id="c" width="2560" height="1440"></canvas>
+  <div class="safe">
+    <svg width="260" height="260" viewBox="0 0 30 30">
+      <rect width="22" height="22" fill="#ff3b47"/>
+      <g fill="#4a4a51">
+        <rect x="24" width="6" height="6"/><rect x="24" y="8" width="6" height="6"/><rect x="24" y="16" width="6" height="6"/>
+        <rect y="24" width="6" height="6"/><rect x="8" y="24" width="6" height="6"/><rect x="16" y="24" width="6" height="6"/>
+        <rect x="24" y="24" width="6" height="6"/>
+      </g>
+    </svg>
+    <div class="col">
+      <div class="word">megapixel<span class="cur"></span></div>
+      <div class="bar"><div class="cells" id="cells"></div><b id="pct"></b></div>
+      <div class="tag"><b id="count"></b> / 1,000 subscribers<span class="dot">·</span>megapixel.is-a.dev</div>
+    </div>
+  </div>
+</div>
+<script>
+  const subs = Math.max(0, parseInt(new URLSearchParams(location.search).get('subs') || '0', 10));
+  const pct = Math.min(100, Math.floor(subs / 10));
+  const on = Math.floor(pct / 4);
+  document.getElementById('cells').innerHTML = Array.from({length: 25}, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('');
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('count').textContent = subs.toLocaleString('en-US');
+  const c = document.getElementById('c'), x = c.getContext('2d');
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const cell = 48, gap = 16, step = cell + gap;
+  const cx = 1280, cy = 720;
+  for (let gy = 0; gy * step < 1440; gy++) for (let gx = 0; gx * step < 2560; gx++) {
+    const px = gx * step + 8, py = gy * step + 8;
+    const dx = Math.max(0, Math.abs(px + cell/2 - cx) - 860) / 420;
+    const dy = Math.max(0, Math.abs(py + cell/2 - cy) - 300) / 420;
+    const d = Math.min(1, Math.hypot(dx, dy));
+    const r = rnd();
+    if (r > d * 0.7) continue;
+    const red = rnd() < 0.05;
+    x.fillStyle = red ? '#ff3b47' : '#4a4a51';
+    x.globalAlpha = red ? 0.55 + d * 0.3 : 0.18 + d * 0.5 * rnd();
+    x.fillRect(px, py, cell, cell);
+  }
+</script>
+</body></html>

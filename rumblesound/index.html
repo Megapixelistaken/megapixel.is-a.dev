@@ -1,0 +1,1679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RumbleSound | megapixel</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0a0b">
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b; --panel: #111113; --ink: #ececee; --muted: #8b8b93; --line: #212125;
+    --accent: #ff3b47; --accent-ink: #ffffff; --red-dim: rgba(255, 59, 71, 0.12);
+    --ok: #3fb950; --warn: #c9a24a; --ease: cubic-bezier(.2, .7, .2, 1); --bad: #ff3b47; --big-bg: #111113;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  ::selection { background: var(--accent); color: #fff; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans);
+         -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(10, 10, 11, 0.85); backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line); transition: transform .3s ease; }
+  nav.hide { transform: translateY(-100%); }
+  .links { display: flex; height: 38px; font: 500 13px var(--mono); color: var(--muted); }
+  .links a { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none;
+             border-left: 1px solid var(--line); transition: background .2s ease, color .2s ease; }
+  .links a:first-child { border-left: none; }
+  .links a.brand { flex: none; padding: 0 20px; }
+  .links { overflow-x: auto; scrollbar-width: none; } .links::-webkit-scrollbar { display: none; }
+  .links a { white-space: nowrap; padding: 0 12px; }
+  .links a.brand { padding: 0 20px; }
+  .links a:hover, .links a:focus-visible { color: var(--accent); background: var(--red-dim); }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; margin: 0 0 10px; letter-spacing: -0.03em; font-weight: 700; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 28px; font-size: 17px; max-width: 520px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 0 0 12px; }
+  .big { text-align: center; padding: 0; overflow: hidden; }
+  .term-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line);
+              font: 12px var(--mono); color: var(--muted); text-align: left; }
+  .tdot { width: 12px; height: 12px; border-radius: 50%; } .tdot.c { background: #ff5f57; }
+  .tdot.m { background: #febc2e; } .tdot.x { background: #28c840; } .term-bar span:last-child { margin-left: 10px; }
+  .big-body { padding: 28px 20px; }
+  #big { font: 500 24px var(--mono); margin: 0 0 6px; }
+  #bigsub { color: var(--muted); min-height: 1.5em; }
+  .seek { position: relative; max-width: 520px; margin: 10px auto 0; padding: 9px 0; cursor: pointer; touch-action: none; outline: none; }
+  .seek .bar { position: relative; height: 5px; background: var(--line); border-radius: 3px; transition: height .12s ease; }
+  .seek:hover .bar, .seek.drag .bar, .seek:focus-visible .bar { height: 9px; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); border-radius: 3px; }
+  .seek .knob { position: absolute; top: 50%; left: 0; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%;
+                background: var(--accent); transform: scale(0); transition: transform .12s ease; pointer-events: none; }
+  .seek:hover .knob, .seek.drag .knob, .seek:focus-visible .knob { transform: scale(1); }
+  .seek .tip { position: absolute; bottom: 24px; left: 0; transform: translateX(-50%); padding: 2px 8px; border-radius: 6px;
+               background: var(--ink); color: var(--bg); font: 500 12px var(--mono); opacity: 0; pointer-events: none; white-space: nowrap; }
+  .seek:hover .tip, .seek.drag .tip { opacity: 1; }
+  .seek.off { cursor: default; } .seek.off .knob, .seek.off .tip { display: none; }
+  .times { display: flex; justify-content: space-between; max-width: 520px; margin: 0 auto; font: 12px var(--mono); color: var(--muted); }
+  button { font: 500 15px var(--mono); border: 1px solid var(--accent); border-radius: 10px; padding: 12px 24px; cursor: pointer;
+           background: var(--accent); color: var(--accent-ink);
+           transition: transform .12s var(--ease), background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease); }
+  button.secondary { background: var(--panel); color: var(--ink); border-color: var(--line); }
+  select#preset { font: 500 15px var(--mono); background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+                  border-radius: 10px; padding: 12px 16px; cursor: pointer; accent-color: var(--accent); }
+  select#preset:hover { border-color: #34343a; }
+  button:not(:disabled):hover { background: #ff525d; border-color: #ff525d; }
+  button.secondary:not(:disabled):hover { background: #18181b; border-color: #34343a; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button:not(:disabled):active { transform: scale(.98); }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=range] { accent-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); }
+  summary { font-family: var(--mono); }
+  summary:hover { color: var(--muted); }
+  footer { border-top: 1px solid var(--line); }
+  footer div { max-width: 880px; margin: 0 auto; padding: 22px 20px; display: flex; justify-content: space-between;
+               font: 13px var(--mono); color: var(--muted); }
+  footer a { text-decoration: none; } footer a:hover { color: var(--accent); }
+  .embed nav, .embed footer, .embed main > h1, .embed main > .sub { display: none; }
+  .embed main { max-width: none; padding: 0; } .embed body { background: transparent; overflow: hidden; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .steps { list-style: none; padding: 0; margin: 14px 0 0; }
+  .steps li { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; transform: translateY(1px); }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+  .steps .txt { color: var(--muted); } .steps b { color: var(--ink); font-weight: 500; }
+  label { display: block; margin: 12px 0 4px; font-weight: 500; }
+  input[type=range] { width: 100%; max-width: 360px; }
+  .hint { color: var(--muted); font-size: 14px; }
+  details { margin: 0 0 12px; } summary { cursor: pointer; font-weight: 500; padding: 4px 0; }
+  details .card { margin-top: 8px; }
+  pre#log { white-space: pre-wrap; font: 12px/1.45 ui-monospace, Consolas, monospace; color: var(--muted);
+            max-height: 220px; overflow: auto; margin: 0; }
+  ol.help li { margin: 4px 0; }
+  .warnbox { border-left: 2px solid var(--warn); padding-left: 12px; }
+  #envwarn { border-left: 2px solid var(--warn); }
+  #envwarn p { margin: 0 0 8px; } #envwarn p:last-child { margin: 0; }
+  code { font: 14px var(--mono); overflow-wrap: anywhere; }
+  b { font-weight: 600; }
+  label.switch { display: flex; align-items: center; gap: 12px; margin: 0; cursor: pointer; font-weight: 500; }
+  .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 26px; margin: 0;
+                  border-radius: 13px; background: var(--line); position: relative; cursor: pointer; transition: background .2s ease; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+                         background: var(--ink); transition: transform .2s ease; }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { transform: translateX(20px); }
+  .switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  select.pick { font: 500 14px var(--mono); background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+                border-radius: 10px; padding: 12px 16px; max-width: 100%; cursor: pointer; }
+  select.pick:hover { border-color: #34343a; }
+  .msg-bad { color: var(--bad); } .msg-ok { color: var(--ok); }
+  .cal-note { font: 500 20px var(--mono); margin: 4px 0 2px; }
+  .cal-dots { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+  .cal-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .cal-dots span.done { background: var(--ok); } .cal-dots span.now { background: var(--accent); }
+  .cal-h { font: 500 14px var(--mono); margin: 20px 0 8px; color: var(--ink); }
+  #mic-bar { height: 100%; width: 0; background: var(--accent); border-radius: 3px; }
+  @media (max-width: 480px) { #big { font-size: 20px; } .links { font-size: 11px; } button { padding: 12px 18px; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="links">
+    <a class="brand" href="/"><img src="/assets/logo.svg" alt="megapixel" width="103" height="18"></a>
+    <a href="/#about">About</a>
+    <a href="/#player">Terminal Player</a>
+    <a href="/#rumblesound">RumbleSound</a>
+    <a href="/#remote-remote-car">Remote Remote Car</a>
+    <a href="/#contact">Contact</a>
+  </div>
+</nav>
+<main>
+  <h1><em>RumbleSound</em></h1>
+  <p class="sub">Put your PS5 controller on the table, and the table plays your song.</p>
+
+  <div class="card" id="envwarn" role="alert" hidden></div>
+
+  <section class="card big" aria-live="polite">
+    <div class="term-bar"><span class="tdot c"></span><span class="tdot m"></span><span class="tdot x"></span><span>megapixel@dev: ~/rumblesound</span></div>
+    <div class="big-body">
+      <div id="big">Press Start</div>
+      <div id="bigsub">Controller on a USB cable, in the middle of the table.</div>
+      <div class="seek off" id="seek" role="slider" tabindex="0" aria-label="Song position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <div class="bar"><div id="barfill"></div></div>
+        <div class="knob" id="knob"></div>
+        <div class="tip" id="seektip">0:00</div>
+      </div>
+      <div class="times"><span id="t-now">0:00</span><span id="t-len">0:00</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <button id="btn-start">Start</button>
+      <input type="file" id="file" accept="audio/*,.flac,.mp3,.wav,.ogg,.m4a" hidden>
+      <select id="preset" aria-label="Ready songs">
+        <option value="">Ready songs…</option>
+        <option value="songs/bibisti.flac">Bibisti</option>
+        <option value="songs/rickroll.flac">Never Gonna Give You Up</option>
+        <option value="songs/macarena.flac">Macarena (Bayside Boys Remix)</option>
+        <option value="songs/believer.flac">Believer</option>
+        <option value="songs/roe-yarok.flac">רואה ירוק בעיניים</option>
+        <option value="songs/track1.flac">Track 1</option>
+        <option value="songs/track2.flac">Track 2</option>
+      </select>
+      <button class="secondary" id="btn-file" type="button">Choose song…</button>
+      <button class="secondary" id="btn-test" type="button" disabled>Play / pause</button>
+    </div>
+    <ul class="steps">
+      <li><span class="dot" id="d-pad"></span><span class="txt"><b>Controller</b> <span id="t-pad">not connected</span></span></li>
+      <li><span class="dot" id="d-out"></span><span class="txt"><b>Sound output</b> <span id="t-out">not set up</span></span></li>
+      <li><span class="dot" id="d-song"></span><span class="txt"><b>Song</b> <span id="t-song">none yet</span></span></li>
+    </ul>
+    <p class="warnbox" style="margin:12px 0 0"><b>Before you start:</b> make <b>DualSense Wireless Controller</b> your
+      Windows default sound output (press <b>Win + Ctrl + V</b> and pick it). Some browsers ignore the page's choice and
+      always use the default output, so otherwise the song plays in your headphones instead of rumbling the controller.
+      Switch back when you're done.</p>
+    <p class="hint" style="margin:12px 0 0">The browser will ask you to pick the controller. For the voice-vs-music
+      slider, choose the “(DualSense stems)” file.</p>
+  </section>
+
+  <section class="card" id="base-card">
+    <label class="switch"><input type="checkbox" id="use-base"> I'm using the RumbleSound 3D-printed base</label>
+    <p class="hint" id="base-state" style="margin:8px 0 0"></p>
+    <div id="default-row" hidden style="margin-top:12px">
+      <label class="switch"><input type="checkbox" id="use-default"> Use the default calibration for the base</label>
+      <p class="hint" id="default-state" style="margin:8px 0 0"></p>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <select class="pick" id="model-pick" aria-label="Which printer the 3D model is for">
+        <optgroup label="Speaker dock (2 parts, 200 × 148 mm bed)">
+          <option value="speaker_dock_RING_creator_pro_2.stl" data-hint="Print this first: as is, no supports. Lay your controller in it to check the fit, then glue it on the dock base with the gap at the back. Keep glue off the thin spring fingers.">Speaker dock: controller ring (print first)</option>
+          <option value="speaker_dock_BASE_creator_pro_2.stl" data-hint="Already upside down in the file: print it as is, no supports, no raft, PLA.">Speaker dock: base</option>
+        </optgroup>
+        <optgroup label="Simple bowl (1 part)">
+        <option value="rumblesound_base_creator_pro_2.stl">FlashForge Creator Pro 2 (200 × 148 mm bed)</option>
+        <option value="rumblesound_base_S_180mm_bed.stl">Small printers (180 mm bed)</option>
+        <option value="rumblesound_base_M_220mm_bed.stl">Most printers (220 mm bed)</option>
+        <option value="rumblesound_base_L_256mm_bed.stl">Big printers (256 mm bed)</option>
+        </optgroup>
+      </select>
+      <button class="secondary" id="btn-model" type="button">Download 3D model</button>
+    </div>
+    <p class="hint" id="model-msg" style="margin:8px 0 0"></p>
+  </section>
+
+  <details>
+    <summary>Settings</summary>
+    <div class="card">
+      <label for="vol">Volume <span class="hint" id="vol-v"></span></label>
+      <input type="range" id="vol" min="0.3" max="1" step="0.05" value="1">
+      <label for="backing">Voice vs. music <span class="hint" id="backing-v"></span></label>
+      <input type="range" id="backing" min="-20" max="0" step="1" value="-10">
+      <div class="hint">Lower = more voice, less background.</div>
+      <div class="row" style="margin-top:8px">
+        <button class="secondary" id="btn-regen" type="button" disabled>Regenerate with this balance</button>
+        <span class="hint" id="regen-hint"></span>
+      </div>
+      <label><input type="checkbox" id="keep"> Keep playing when picked up or moved
+        <span class="hint">(it still stops if it falls)</span></label>
+      <label><input type="checkbox" id="restart"> Always start from the beginning when put down</label>
+      <label><input type="checkbox" id="debug"> Show motion values in the log</label>
+    </div>
+  </details>
+
+  <details id="cal-box">
+    <summary>Calibrate</summary>
+    <div class="card">
+      <p style="margin:0 0 8px">Tunes the sound to whatever the controller sits on. Press <b>Start</b> first
+        (controller connected, sound output = controller) and put the controller exactly where you'll play songs.
+        The test sounds only go to the controller's motors.</p>
+      <p style="margin:0 0 4px">Calibrating: <b id="cal-surface">Table</b> <span class="hint">(change it with the
+        3D-base switch above)</span><br><span class="hint" id="cal-status"></span></p>
+      <div class="row" style="margin:8px 0 4px">
+        <label for="cal-use" style="margin:0">Use</label>
+        <select class="pick" id="cal-use" aria-label="Which calibration to use"></select>
+      </div>
+
+      <h3 class="cal-h">Automatic, with a microphone</h3>
+      <p class="hint" style="margin:0 0 8px">Plays 25 short notes (about 20 seconds) and listens with the mic.
+        Put the mic about 30 cm from the controller, in the <b>same place every time</b>, and keep the room quiet.
+        The mic is only used during the measurement. Nothing is recorded or uploaded.</p>
+      <div class="row">
+        <select class="pick" id="mic-pick" aria-label="Microphone"><option value="">Default microphone</option></select>
+        <button id="btn-mic" type="button">Measure with microphone</button>
+      </div>
+      <div class="seek off" style="margin:10px 0 0; max-width:none; cursor:default"><div class="bar"><div id="mic-bar"></div></div></div>
+      <p class="hint" id="mic-msg" style="margin:4px 0 0" role="status"></p>
+
+      <h3 class="cal-h">By ear</h3>
+      <p class="hint" style="margin:0 0 8px">You feel/hear a <b>reference beep</b>, then a <b>test beep</b>. Move the
+        slider until both are <b>equally loud</b>, then press Next. 11 beeps, about 2 minutes.</p>
+      <div class="row">
+        <button id="btn-cal" type="button">Start calibration</button>
+      </div>
+      <p class="hint" id="cal-msg" style="margin:10px 0 0" role="status"></p>
+      <div id="cal-run" hidden style="margin-top:16px">
+        <div class="cal-dots" id="cal-dots"></div>
+        <div class="cal-note" id="cal-note"></div>
+        <div class="hint" id="cal-what"></div>
+        <div class="row" style="margin-top:10px">
+          <button id="btn-cal-play" type="button">▶ Play beeps</button>
+        </div>
+        <label for="cal-adj">Test beep <span class="hint" id="cal-adj-v">0 dB</span></label>
+        <input type="range" id="cal-adj" min="-18" max="12" step="1" value="0">
+        <div class="hint">Right = louder. Stop when the test beep is as loud as the reference beep.</div>
+        <label><input type="checkbox" id="cal-buzz"> The test beep buzzes, rattles or sounds wrong</label>
+        <label><input type="checkbox" id="cal-none"> I can't hear or feel the test beep at all</label>
+        <div class="row" style="margin-top:12px">
+          <button class="secondary" id="btn-cal-back" type="button">Back</button>
+          <button id="btn-cal-next" type="button">Next</button>
+          <button class="secondary" id="btn-cal-cancel" type="button">Cancel</button>
+        </div>
+      </div>
+      <h3 class="cal-h">Saved calibration</h3>
+      <div class="row">
+        <button class="secondary" id="btn-cal-reset" type="button">Delete</button>
+        <button class="secondary" id="btn-cal-save" type="button">Save to file</button>
+        <button class="secondary" id="btn-cal-load" type="button">Load from file</button>
+        <button class="secondary" id="btn-cal-default" type="button" hidden>Save as default file</button>
+        <input type="file" id="cal-file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </details>
+
+  <details id="ab-box">
+    <summary>A/B test</summary>
+    <div class="card">
+      <p style="margin:0 0 8px">Hear two versions of the same part of your song and keep the better one.
+        Both versions are made equally loud, so only the sound differs.</p>
+      <div class="row">
+        <select class="pick" id="ab-what" aria-label="What to compare"></select>
+        <button id="btn-ab-make" type="button">Make A and B</button>
+      </div>
+      <p class="hint" id="ab-desc" style="margin:8px 0 0"></p>
+      <div id="ab-run" hidden style="margin-top:12px">
+        <div class="row">
+          <button class="secondary" id="btn-ab-a" type="button">▶ Play A</button>
+          <button class="secondary" id="btn-ab-b" type="button">▶ Play B</button>
+          <button class="secondary" id="btn-ab-alt" type="button">⇄ A, B, A, B…</button>
+          <button class="secondary" id="btn-ab-stop" type="button">■ Stop</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="btn-ab-keepa" type="button">Keep A</button>
+          <button id="btn-ab-keepb" type="button">Keep B</button>
+        </div>
+      </div>
+      <p class="hint" id="ab-msg" style="margin:10px 0 0" role="status"></p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Help</summary>
+    <div class="card">
+      <ol class="help">
+        <li>Open the page from its <b>web address</b> (https://…) in <b>Chrome, Edge or Chromium</b> on a computer.
+          Opened as a file (file:///…), the browser hides the sound devices. Phones and Firefox/Safari can't talk to the controller.</li>
+        <li>Connect the controller with a <b>USB cable</b>. Bluetooth can't send audio to the haptic motors.</li>
+        <li class="warnbox">Song plays in your headphones/speakers instead of rumbling? Make <i>DualSense Wireless Controller</i>
+          the Windows default output (<b>Win + Ctrl + V</b>), then reload this page. Switch back afterwards.</li>
+        <li>If the controller doesn't show up in the box, close <b>DS4Windows</b> or <b>DSX</b> and replug the cable. Steam can stay open.</li>
+        <li>Put the controller in the <b>middle</b> of a hard table. A hollow wooden surface or an upside-down box is louder.</li>
+        <li>Pick it up to pause, and put it down to continue. If it starts turning or walking, tilting or falling, the sound stops automatically.</li>
+        <li class="warnbox">If it says "only 2 channels": use a USB data cable in a port directly on the PC, and in
+          Windows sound settings open <i>DualSense Wireless Controller</i> → Properties → Advanced and pick a 4-channel
+          format if there is one. Then reload this page.</li>
+        <li>No sound at all? In Windows, set the <i>DualSense Wireless Controller</i> speaker volume to 100%.</li>
+        <li><b>3D-printed base:</b> download the model above, print it, put the controller face up in the middle of its
+          flat top, and turn on the <i>3D-printed base</i> switch.</li>
+        <li><b>Calibrate</b> once for each surface: press Start, open <i>Calibrate</i>, then either
+          <i>Measure with microphone</i> (20 seconds, mic about 30 cm away, same mic and spot every time) or
+          <i>Start calibration</i> by ear. It's saved in this browser and applied to the song by itself.
+          <i>Save to file</i> keeps a copy; <i>Delete</i> goes back to the default.</li>
+        <li><b>Default calibration for the base:</b> calibrate the base, press <i>Save as default file</i>, and upload
+          <code>base-default.json</code> on GitHub to <code>rumblesound/calibrations/</code>. Everyone with the
+          <i>Use the default calibration</i> switch on gets it. Your own calibrations are kept; turn the switch off to use them.</li>
+        <li><b>A/B test:</b> load a song, open <i>A/B test</i>, pick what to compare, press <i>Make A and B</i>,
+          listen, then <i>Keep A</i> or <i>Keep B</i>. Nothing is uploaded anywhere.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details>
+    <summary>Log</summary>
+    <div class="card"><pre id="log"></pre></div>
+  </details>
+</main>
+<footer><div><span>© megapixel</span><a href="/">← Back to megapixel.is-a.dev</a></div></footer>
+
+<script>
+"use strict";
+const SONY = 0x054C, PIDS = [0x0CE6, 0x0DF2];
+const ACCEL_1G = 8192;
+const NOTEMAP = { midi0: 33,
+  level: [-18.4,-16.2,-16.7,-16.9,-15.8,-11.7,-11.9,-13.5,-16.3,-15.1,-17.0,-16.8,-15.7,-16.8,-14.3,-21.2,-19.7,-22.3,
+          -23.4,-23.8,-23.4,-26.4,-18.6,-17.9,-11.7,-6.3,-15.6,-21.4,-18.8,-27.9,-24.0,-24.9,-20.0,-14.1,-15.7,-12.3,
+          -13.2,-11.6,-8.7,-24.6,-24.4,-23.3,-23.8,-28.7,-27.7,-28.3,-28.5,-28.6,-28.7,-28.9,-28.9,-29.0],
+  harm:  [0.53,0.48,0.53,0.76,0.72,0.91,0.9,0.9,0.84,0.89,0.9,0.94,0.92,0.89,0.95,0.25,0.33,0.65,0.71,0.69,0.74,0.54,
+          0.91,0.92,0.94,0.99,0.95,0.8,0.89,0.27,0.63,0.62,0.42,0.78,0.46,0.45,0.82,0.96,0.99,0.52,0.62,0.71,0.74,0.13,
+          0.31,0.14,0.08,0.07,0.02,0.01,0.02,0.02] };
+
+const $ = id => document.getElementById(id);
+const logEl = $("log");
+function log(...a) {
+  const line = `[${new Date().toLocaleTimeString()}] ` + a.join(" ");
+  console.log(line);
+  logEl.textContent = (line + "\n" + logEl.textContent).slice(0, 20000);
+}
+function fmt(t) { t = Math.max(0, t); return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`; }
+const ERR = {};
+function setStep(which, cls, text) {
+  $("d-" + which).className = "dot " + cls; $("t-" + which).textContent = text;
+  if (cls === "bad") ERR[which] = text; else delete ERR[which];
+}
+const framed = (() => { try { return window.self !== window.top && window.top.location.origin !== location.origin; } catch (e) { return true; } })();
+const inApp = framed || /Electron\/|Claude\//.test(navigator.userAgent);
+function setBig(t, sub) { $("big").textContent = t; if (sub !== undefined) $("bigsub").textContent = sub; }
+
+function makeFFT(N) {
+  const bits = Math.log2(N), rev = new Uint32Array(N);
+  for (let i = 0; i < N; i++) { let r = 0, x = i; for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; } rev[i] = r; }
+  const cs = new Float64Array(N / 2), sn = new Float64Array(N / 2);
+  for (let i = 0; i < N / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / N); sn[i] = -Math.sin(2 * Math.PI * i / N); }
+  return function fft(re, im, inverse) {
+    for (let i = 0; i < N; i++) {
+      const j = rev[i];
+      if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (let size = 2; size <= N; size <<= 1) {
+      const half = size >> 1, step = N / size;
+      for (let i = 0; i < N; i += size) {
+        for (let j = 0, k = 0; j < half; j++, k += step) {
+          const wr = cs[k], wi = inverse ? -sn[k] : sn[k];
+          const a = i + j, b = a + half;
+          const tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        }
+      }
+    }
+    if (inverse) for (let i = 0; i < N; i++) { re[i] /= N; im[i] /= N; }
+  };
+}
+
+const SURF_NAMES = { table: "Table", base: "3D-printed base" };
+const SURF_IN_TEXT = { table: "table", base: "3D-printed base" };
+const CAL_REF = 57;
+const CAL_NOTES = [43, 46, 49, 52, 55, 60, 63, 66, 69, 72, 75];
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+const noteName = m => ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][m % 12] + (Math.floor(m / 12) - 1);
+const store = {
+  mem: {},
+  get(k) { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} return k in this.mem ? this.mem[k] : null; },
+  set(k, v) {
+    if (v === null) delete this.mem[k]; else this.mem[k] = v;
+    try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; }
+  }
+};
+const surface = () => store.get("rs-surface") === "base" ? "base" : "table";
+function validCal(c) {
+  return !!c && c.v === 1 && Array.isArray(c.notes) && c.notes.length >= 3 && c.notes.length <= 64 &&
+    c.notes.every(n => n && Number.isFinite(n.m) && Number.isFinite(n.adj) && n.m >= 24 && n.m <= 96 && Math.abs(n.adj) <= 40);
+}
+function parseCal(k) { try { const c = JSON.parse(store.get(k)); return validCal(c) ? c : null; } catch (e) { return null; } }
+const loadEar = (s = surface()) => { const c = parseCal("rs-cal-" + s); return c && c.kind !== "mic" ? c : null; };
+const loadMic = (s = surface()) => { const c = parseCal("rs-mic-" + s); return c && c.kind === "mic" ? c : null; };
+const DEFAULT_SURF = ["base"], DEFAULT_FILE = s => s + "-default.json";
+const DEFAULTS = Object.fromEntries(DEFAULT_SURF.map(s => [s, { state: "loading", cal: null, msg: "" }]));
+const loadDefault = (s = surface()) => (DEFAULTS[s] && DEFAULTS[s].cal) || null;
+const defaultOn = (s = surface()) => DEFAULT_SURF.includes(s) && store.get("rs-default-" + s) !== "0";
+const useOwn = s => { if (DEFAULT_SURF.includes(s)) store.set("rs-default-" + s, "0"); };
+async function fetchDefaults() {
+  for (const s of DEFAULT_SURF) {
+    const d = DEFAULTS[s];
+    try {
+      if (location.protocol === "file:") throw new Error("this page is open as a file, not from the website");
+      const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 8000);
+      let r;
+      try { r = await fetch(new URL("calibrations/" + DEFAULT_FILE(s), location.href).href, { cache: "no-cache", signal: ac.signal }); }
+      catch (e) { throw new Error(e.name === "AbortError" ? "the website didn't answer" : "couldn't reach the website"); }
+      finally { clearTimeout(timer); }
+      if (r.status === 404) { d.state = "missing"; continue; }
+      if (!r.ok) throw new Error(`the website answered with an error (${r.status})`);
+      const text = await r.text();
+      if (/^\s*</.test(text)) { d.state = "missing"; continue; }
+      let c; try { c = JSON.parse(text); } catch (e) { throw new Error(DEFAULT_FILE(s) + " is broken (not valid JSON)"); }
+      if (!validCal(c)) throw new Error(DEFAULT_FILE(s) + " isn't a RumbleSound calibration file");
+      if (typeof c.date !== "string" || isNaN(Date.parse(c.date))) c.date = "2000-01-01T00:00:00.000Z";
+      c.surface = s; d.cal = c; d.state = "ok";
+    } catch (e) { d.state = "error"; d.msg = e.message; }
+    log("default calibration for " + SURF_IN_TEXT[s] + ": " + (d.state === "ok" ? "loaded" : d.state + (d.msg ? " (" + d.msg + ")" : "")));
+  }
+}
+function calChoice(s = surface()) { return defaultOn(s) && loadDefault(s) ? "default" : ownChoice(s); }
+function ownChoice(s = surface()) {
+  const u = store.get("rs-use-" + s), mic = loadMic(s), ear = loadEar(s);
+  if (u === "none") return "none";
+  if (u === "mic" && mic) return "mic";
+  if (u === "ear" && ear) return "ear";
+  if (mic && ear) return mic.date > ear.date ? "mic" : "ear";
+  return mic ? "mic" : ear ? "ear" : "none";
+}
+function loadCal(s = surface(), use = calChoice(s)) {
+  return use === "default" ? loadDefault(s) : use === "mic" ? loadMic(s) : use === "ear" ? loadEar(s) : null;
+}
+function eqStrength(s = surface(), use = calChoice(s)) {
+  const ok = v => v >= 0.25 && v <= 2, own = parseFloat(store.get((use === "default" ? "rs-eqstr-default-" : "rs-eqstr-") + s));
+  if (ok(own)) return own;
+  const d = use === "default" ? loadDefault(s) : null;
+  return d && ok(+d.strength) ? +d.strength : 1;
+}
+let EQ_OVERRIDE = null;
+
+const EQ_MIDI0 = 33, EQ_N = 52;
+function eqCorrections(opt = {}) {
+  const s = surface(), use = opt.use || calChoice(s), strength = opt.strength || eqStrength(s, use);
+  const fm = [], cal = loadCal(s, use);
+  let cm = [], source;
+  for (let i = 0; i < EQ_N; i++) fm.push(midiHz(EQ_MIDI0 + i));
+  const median = a => { a = a.slice().sort((x, y) => x - y);
+    return a.length % 2 ? a[(a.length - 1) / 2] : 0.5 * (a[a.length / 2 - 1] + a[a.length / 2]); };
+  const lineAt = (pts, m, keys) => {
+    if (m <= pts[0].m) return pts[0];
+    if (m >= pts[pts.length - 1].m) return pts[pts.length - 1];
+    let i = 0; while (pts[i + 1].m < m) i++;
+    const t = (m - pts[i].m) / (pts[i + 1].m - pts[i].m), r = {};
+    for (const k of keys) r[k] = pts[i][k] * (1 - t) + pts[i + 1][k] * t;
+    return r;
+  };
+  if (cal && cal.kind === "mic") {
+    const mid = median(cal.notes.filter(n => !n.none).map(n => n.adj));
+    const pts = cal.notes.map(n => ({ m: n.m, adj: n.none ? mid : n.adj,
+      harm: n.none || !Number.isFinite(n.harm) ? 1 : n.harm })).sort((a, b) => a.m - b.m);
+    const raw = fm.map((_, i) => lineAt(pts, EQ_MIDI0 + i, ["adj", "harm"]));
+    const med = median(raw.filter((_, i) => fm[i] > 95 && fm[i] < 520).map(r => r.adj));
+    for (const r of raw) cm.push(Math.min(5, Math.max(-10, 0.5 * (r.adj - med))) + Math.min(0, Math.max(-6, (r.harm - 0.5) * 12)));
+    source = "mic";
+  } else if (cal) {
+    const mid = median(cal.notes.filter(n => !n.none).map(n => n.adj).concat([0]));
+    const pts = cal.notes.map(n => ({ m: n.m, adj: n.none ? mid : n.adj, buzz: n.buzz && !n.none ? 1 : 0 }))
+      .concat([{ m: cal.ref || CAL_REF, adj: 0, buzz: 0 }]).sort((a, b) => a.m - b.m);
+    const raw = fm.map((_, i) => lineAt(pts, EQ_MIDI0 + i, ["adj", "buzz"]));
+    const med = median(raw.filter((_, i) => fm[i] > 95 && fm[i] < 520).map(r => r.adj));
+    for (const r of raw) cm.push(Math.min(6, Math.max(-12, r.adj - med)) - 5 * r.buzz);
+    source = "ear";
+  } else if (s === "table") {
+    const target = median(NOTEMAP.level.filter((_, i) => fm[i] > 95 && fm[i] < 520));
+    for (let i = 0; i < EQ_N; i++) {
+      let c = Math.min(5, Math.max(-10, 0.5 * (target - NOTEMAP.level[i])));
+      c += Math.min(0, Math.max(-6, (NOTEMAP.harm[i] - 0.5) * 12));
+      cm.push(c);
+    }
+    source = "built-in";
+  } else { cm = fm.map(() => 0); source = "neutral"; }
+  if (strength !== 1) cm = cm.map(c => c * strength);
+  return { fm, cm, source, use: cal ? use : "none", strength };
+}
+
+function buildEQ(N, sr) {
+  const { fm, cm } = eqCorrections(EQ_OVERRIDE || {}), n = fm.length;
+  const sm = cm.map((v, i) => 0.25 * cm[Math.max(0, i - 1)] + 0.5 * v + 0.25 * cm[Math.min(n - 1, i + 1)]);
+  const interp = f => {
+    if (f <= fm[0]) return sm[0];
+    if (f >= fm[n - 1]) return sm[n - 1];
+    let i = 0; while (fm[i + 1] < f) i++;
+    const t = (f - fm[i]) / (fm[i + 1] - fm[i]); return sm[i] * (1 - t) + sm[i + 1] * t;
+  };
+  const g = new Float32Array(N / 2 + 1);
+  for (let k = 0; k <= N / 2; k++) {
+    const f = Math.max(k * sr / N, 1e-3);
+    const bp = (1 / (1 + Math.pow(95 / f, 8))) * (1 / (1 + Math.pow(f / 600, 8)));
+    let c = interp(f); if (f > 560) c = Math.min(c, 0);
+    c += RATTLE_CUT ? rattleDb(f) : 0;
+    const shelf = f < 130 ? 0.5 : f < 200 ? 0.5 + 0.5 * (f - 130) / 70 : 1;
+    g[k] = bp * Math.pow(10, c / 20) * shelf;
+  }
+  return g;
+}
+
+const RATTLE_CUT = false;
+const CHAIN_VERSION = 3;
+function chainKey() {
+  const s = surface(), use = calChoice(s), c = loadCal(s, use), k = eqStrength(s, use);
+  return s === "table" && !c && k === 1 ? CHAIN_VERSION : `${CHAIN_VERSION}|${s}|${use}|${c ? c.date : "-"}|${k}`;
+}
+function rattleDb(f) {
+  const soft = (lo, hi, w) => {
+    const a = lo / w, b = hi * w;
+    if (f <= a || f >= b) return 0;
+    if (f >= lo && f <= hi) return 1;
+    const t = f < lo ? Math.log(f / a) / Math.log(lo / a) : Math.log(b / f) / Math.log(b / hi);
+    return 0.5 - 0.5 * Math.cos(Math.PI * t);
+  };
+  const top = f >= 500 ? 1 : f <= 435 ? 0 : 0.5 - 0.5 * Math.cos(Math.PI * Math.log(f / 435) / Math.log(500 / 435));
+  return -10 * soft(130, 190, 1.15) - 10 * soft(280, 365, 1.15) - 12 * top;
+}
+
+async function tableProcess(L, R, sr, backingDb, onProgress) {
+  const N = 2048, H = 512, nb = N / 2 + 1, len = L.length;
+  const fft = makeFFT(N), eq = buildEQ(N, sr), back = Math.pow(10, backingDb / 20);
+  const win = new Float64Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+  const out = new Float32Array(len), re = new Float64Array(N), im = new Float64Array(N);
+  const yr = new Float64Array(nb), yi = new Float64Array(nb), mraw = new Float64Array(nb), mprev = new Float64Array(nb).fill(1);
+  const frames = Math.ceil((len + N) / H);
+  for (let fr = 0; fr < frames; fr++) {
+    const pos = fr * H - N;
+    for (let i = 0; i < N; i++) {
+      const s = pos + i, inside = s >= 0 && s < len;
+      re[i] = inside ? L[s] * win[i] : 0; im[i] = inside ? R[s] * win[i] : 0;
+    }
+    fft(re, im, false);
+    for (let k = 0; k < nb; k++) {
+      const k2 = (N - k) & (N - 1);
+      const zr = re[k], zi = im[k], cr = re[k2], ci = -im[k2];
+      const Lr = (zr + cr) / 2, Li = (zi + ci) / 2, Rr = (zi - ci) / 2, Ri = -(zr - cr) / 2;
+      const pl = Lr * Lr + Li * Li, pr = Rr * Rr + Ri * Ri;
+      let c = pl + pr > 1e-18 ? 2 * (Lr * Rr + Li * Ri) / (pl + pr) : 0;
+      c = c < 0 ? 0 : c;
+      const m = back + (1 - back) * c * c;
+      mraw[k] = 0.5 * m + 0.5 * mprev[k];
+      yr[k] = 0.5 * (Lr + Rr); yi[k] = 0.5 * (Li + Ri);
+    }
+    for (let k = 0; k < nb; k++) {
+      const m = 0.25 * mraw[Math.max(0, k - 1)] + 0.5 * mraw[k] + 0.25 * mraw[Math.min(nb - 1, k + 1)];
+      mprev[k] = mraw[k];
+      const g = m * eq[k];
+      re[k] = yr[k] * g; im[k] = yi[k] * g;
+    }
+    im[0] = 0; im[N / 2] = 0;
+    for (let k = 1; k < N / 2; k++) { re[N - k] = re[k]; im[N - k] = -im[k]; }
+    fft(re, im, true);
+    for (let i = 0; i < N; i++) {
+      const s = pos + i;
+      if (s >= 0 && s < len) out[s] += re[i] * win[i] / 1.5;
+    }
+    if (onProgress && fr % 400 === 0) { onProgress(0.85 * fr / frames); await new Promise(r => setTimeout(r)); }
+  }
+  return out;
+}
+
+function compress(x, sr, thr = -30, ratio = 4, attack = 0.005, release = 0.08, gate = -45, range = 10) {
+  const blk = Math.max(1, Math.round(0.005 * sr)), nb = Math.floor(x.length / blk) + 1;
+  const env = new Float64Array(nb); let mx = 1e-12;
+  for (let b = 0; b < nb; b++) {
+    let s = 0, n = 0;
+    for (let i = b * blk; i < Math.min(x.length, (b + 1) * blk); i++) { s += x[i] * x[i]; n++; }
+    env[b] = Math.sqrt(s / Math.max(1, n) + 1e-12); if (env[b] > mx) mx = env[b];
+  }
+  const g = new Float64Array(nb), aA = Math.exp(-blk / sr / attack), aR = Math.exp(-blk / sr / release);
+  let cur = 0;
+  for (let b = 0; b < nb; b++) {
+    const lvl = 20 * Math.log10(env[b] / mx);
+    let t = lvl > thr ? -(lvl - thr) * (1 - 1 / ratio) : 0;
+    t -= Math.min(range, Math.max(0, gate - lvl));
+    const a = t < cur ? aA : aR; cur = a * cur + (1 - a) * t; g[b] = cur;
+  }
+  const y = new Float32Array(x.length);
+  for (let i = 0; i < x.length; i++) {
+    const p = i / blk - 0.5, b0 = Math.max(0, Math.min(nb - 1, Math.floor(p))), b1 = Math.min(nb - 1, b0 + 1);
+    const t = Math.min(1, Math.max(0, p - b0)), gd = g[b0] * (1 - t) + g[b1] * t;
+    y[i] = x[i] * Math.pow(10, gd / 20);
+  }
+  return y;
+}
+
+function highpass70(x, sr) {
+  const w0 = 2 * Math.PI * 70 / sr, al = Math.sin(w0) / (2 * Math.SQRT1_2), cw = Math.cos(w0);
+  const a0 = 1 + al, b0 = (1 + cw) / 2 / a0, b1 = -(1 + cw) / a0, b2 = (1 + cw) / 2 / a0, a1 = -2 * cw / a0, a2 = (1 - al) / a0;
+  const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
+  }
+  return y;
+}
+
+function limitInPlace(x, ceiling = 0.98, knee = 0.75) {
+  const span = ceiling - knee;
+  for (let i = 0; i < x.length; i++) {
+    const a = Math.abs(x[i]);
+    if (a > knee) x[i] = Math.sign(x[i]) * (knee + span * Math.tanh((a - knee) / span));
+  }
+  return x;
+}
+
+async function renderSong(L, R, sr, backingDb, onProgress) {
+  let x = await tableProcess(L, R, sr, backingDb, onProgress);
+  x = compress(x, sr);
+  let pk = 1e-9; for (let i = 0; i < x.length; i++) pk = Math.max(pk, Math.abs(x[i]));
+  for (let i = 0; i < x.length; i++) x[i] = 0.9 * x[i] / pk;
+  x = highpass70(x, sr);
+  for (let i = 0; i < x.length; i++) x[i] *= 0.85;
+  limitInPlace(x);
+  const fo = Math.min(x.length, Math.round(0.03 * sr));
+  for (let i = 0; i < fo; i++) x[x.length - 1 - i] *= i / fo;
+  if (onProgress) onProgress(1);
+  return x;
+}
+
+const v3 = { norm: a => Math.hypot(a[0], a[1], a[2]), dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+             sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]] };
+
+class MotionLogic {
+  constructor() {
+    this.thud = 0.8; this.yawLimit = 10; this.tiltLimit = 6; this.lsb = 16.4;
+    this.state = "idle"; this.tState = 0; this.prevMag = null; this.lp = null; this.last = null;
+    this.bias = [0, 0, 0]; this.stillSince = null; this.restSince = null; this.moved = true;
+    this.gUnit = [0, 1, 0]; this.yaw = 0; this.tilt = 0; this.badSince = null; this.canPlay = () => true;
+  }
+  go(s, now) { this.state = s; this.tState = now; }
+  forcePlaying(now) { if (this.lp) { const n = v3.norm(this.lp); this.gUnit = this.lp.map(v => v / n); }
+                      this.yaw = 0; this.badSince = null; this.moved = false; this.go("playing", now); }
+  stopped(now) { this.go("idle", now); }
+  update(gyr, acc, now) {
+    const dt = this.last === null ? 0 : Math.min(now - this.last, 0.05); this.last = now;
+    const mag = v3.norm(acc) / ACCEL_1G;
+    if (!this.lp) this.lp = acc.slice();
+    else { const k = Math.min(1, dt / 0.06); for (let i = 0; i < 3; i++) this.lp[i] += (acc[i] - this.lp[i]) * k; }
+    const lpMag = v3.norm(this.lp) / ACCEL_1G;
+    const rot = v3.norm(v3.sub(gyr, this.bias)) / this.lsb;
+    const jolt = this.prevMag === null ? 0 : Math.abs(mag - this.prevMag); this.prevMag = mag;
+    this.lpMag = lpMag;
+    let act = null;
+    if (this.state === "idle") {
+      if (rot < 3 && Math.abs(lpMag - 1) < 0.05) {
+        if (this.stillSince === null) this.stillSince = now;
+        if (now - this.stillSince > 0.5) for (let i = 0; i < 3; i++) this.bias[i] += (gyr[i] - this.bias[i]) * 0.02;
+      } else this.stillSince = null;
+      if (rot > 20 || Math.abs(lpMag - 1) > 0.08) this.moved = true;
+      if (rot < 1.5 && Math.abs(lpMag - 1) < 0.03) { if (this.restSince === null) this.restSince = now; }
+      else this.restSince = null;
+      if (this.canPlay()) {
+        if (jolt > this.thud) act = { type: "play", why: `thud (${jolt.toFixed(1)} g)` };
+        else if (this.moved && this.restSince !== null && now - this.restSince > 0.3) act = { type: "play", why: "on the table" };
+        if (act) { this.moved = false; this.go("settling", now); }
+      }
+    } else if (this.state === "settling") {
+      if (now - this.tState > 0.6) {
+        if (Math.abs(lpMag - 1) < 0.12 || this.keep) {
+          const n = v3.norm(this.lp); this.gUnit = this.lp.map(v => v / n);
+          this.yaw = 0; this.badSince = null; this.go("playing", now);
+        } else { act = { type: "pause", why: "not resting on the table" }; this.go("idle", now); }
+      }
+    } else if (this.state === "playing") {
+      const rate = v3.dot(v3.sub(gyr, this.bias), this.gUnit) / this.lsb;
+      this.yaw = this.yaw * (1 - dt / 20) + rate * dt;
+      const cosang = v3.dot(this.lp, this.gUnit) / (v3.norm(this.lp) + 1e-9);
+      this.tilt = Math.acos(Math.max(-1, Math.min(1, cosang))) * 180 / Math.PI;
+      let why = null;
+      if (lpMag < 0.6) why = "falling";
+      else if (this.keep) { this.yaw = 0; this.badSince = null; }
+      else if (Math.abs(this.yaw) > this.yawLimit) why = "it started turning (walking) - put it back in the middle";
+      else if (this.tilt > this.tiltLimit || lpMag > 1.5) {
+        if (this.badSince === null) this.badSince = now;
+        if (now - this.badSince > 0.05) why = "picked up";
+      } else this.badSince = null;
+      if (why) { act = { type: "pause", why }; this.go("idle", now); }
+    }
+    return act;
+  }
+}
+
+const A = { ctx: null, master: null, fader: null, buffer: null, src: null, startAt: 0, offset: 0,
+            playing: false, channels: 0, ready: false };
+
+function ensureContext() {
+  if (!A.ctx) {
+    A.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+    A.fader = A.ctx.createGain(); A.master = A.ctx.createGain();
+    A.fader.gain.value = 0; A.fader.connect(A.master);
+    A.master.gain.value = +$("vol").value;
+  }
+  if (A.ctx.state === "suspended") A.ctx.resume();
+  return A.ctx;
+}
+
+const isPadLabel = l => /wireless controller|dualsense|054c:0(ce6|df2)/i.test(l || "");
+
+async function setupOutput() {
+  let ctx = ensureContext();
+  if (ctx.destination.maxChannelCount < 4 && !A.playing) {
+    try { await ctx.close(); } catch (e) {}
+    A.ctx = null; ctx = ensureContext();
+  }
+  const n = ctx.destination.maxChannelCount;
+  log("the default sound output gives this page " + n + " channel(s); the rumble needs 4");
+  if (n >= 4) return routeOutput("Windows default output (the controller)");
+  throw new Error(`The default sound output gives this page only ${n} channel${n === 1 ? "" : "s"}, and the rumble needs 4. ` +
+    "Make “DualSense Wireless Controller” your default output (click the speaker icon by the clock and pick it). " +
+    "If it already is: use a USB data cable in a port directly on the PC, and in Windows sound settings open the controller → Properties → Advanced and pick a 4-channel format if there is one. " +
+    "Then reload this page and press Start.");
+}
+
+function routeOutput(label) {
+  const ctx = A.ctx, maxCh = ctx.destination.maxChannelCount;
+  log("output:", label, "| channels available:", maxCh, "| sample rate", ctx.sampleRate);
+  const merger = ctx.createChannelMerger(Math.max(2, Math.min(4, maxCh)));
+  A.master.disconnect();
+  if (maxCh >= 4) {
+    ctx.destination.channelCount = 4;
+    ctx.destination.channelCountMode = "explicit";
+    ctx.destination.channelInterpretation = "discrete";
+    merger.connect(ctx.destination);
+    A.master.connect(merger, 0, 2); A.master.connect(merger, 0, 3);
+    A.channels = 4; A.ready = true;
+    setStep("out", "ok", "→ " + label + " (haptic motors)");
+  } else {
+    ctx.destination.channelCount = Math.min(2, maxCh);
+    ctx.destination.channelInterpretation = "discrete";
+    merger.connect(ctx.destination);
+    A.master.connect(merger, 0, 0); A.master.connect(merger, 0, 1);
+    A.channels = 2; A.ready = true;
+    setStep("out", "warn", `only ${maxCh} channels - playing on the controller's speaker instead. See Help.`);
+  }
+}
+
+function play(restart) {
+  if (!A.buffer || !A.ready) return false;
+  const ctx = ensureContext();
+  if (A.playing) return true;
+  if (restart || A.offset >= A.buffer.duration - 0.05) A.offset = 0;
+  const src = ctx.createBufferSource(); src.buffer = A.buffer; src.connect(A.fader);
+  const t = ctx.currentTime + 0.005;
+  A.fader.gain.cancelScheduledValues(t); A.fader.gain.setValueAtTime(0, t); A.fader.gain.linearRampToValueAtTime(1, t + 0.004);
+  src.start(t, A.offset);
+  A.src = src; A.startAt = t - A.offset; A.playing = true;
+  src.onended = () => {
+    if (A.src === src && A.playing) { A.playing = false; A.offset = 0; A.src = null; onFinished(); }
+  };
+  return true;
+}
+
+function pause() {
+  if (!A.playing) return;
+  const ctx = A.ctx, t = ctx.currentTime;
+  A.offset = Math.min(A.buffer.duration, t - A.startAt);
+  A.fader.gain.cancelScheduledValues(t); A.fader.gain.setValueAtTime(A.fader.gain.value, t);
+  A.fader.gain.linearRampToValueAtTime(0, t + 0.015);
+  const src = A.src; src.onended = null; src.stop(t + 0.02);
+  A.src = null; A.playing = false;
+}
+const position = () => A.playing ? A.ctx.currentTime - A.startAt : A.offset;
+
+const P = { dev: null, motion: new MotionLogic(), lastDbg: 0 };
+
+function reportBytes(dev, kind, id) {
+  const walk = cols => { for (const c of cols || []) {
+      for (const r of c[kind] || []) if (r.reportId === id)
+        return (r.items || []).reduce((s, it) => s + it.reportSize * it.reportCount, 0) / 8;
+      const sub = walk(c.children); if (sub) return sub; } return 0; };
+  return walk(dev.collections);
+}
+
+const isPad = d => d.vendorId === SONY && PIDS.includes(d.productId);
+const IN_APP_MSG = "This page is open inside another app. Open it directly in Chrome, Edge or Chromium.";
+
+async function connectPad() {
+  if (!("hid" in navigator)) throw new Error(inApp ? IN_APP_MSG : "This browser can't talk to the controller. Use Chrome, Edge or Chromium on a computer.");
+  let dev = (await navigator.hid.getDevices()).find(isPad);
+  if (!dev) {
+    const t0 = performance.now();
+    let list;
+    try { list = await navigator.hid.requestDevice({ filters: PIDS.map(p => ({ vendorId: SONY, productId: p })) }); }
+    catch (e) { throw new Error(inApp || /policy/i.test(e.message) ? IN_APP_MSG : "The browser didn't show the device box (" + e.message + ")."); }
+    dev = list.find(isPad);
+    if (!dev) {
+      if (inApp) throw new Error(IN_APP_MSG);
+      if (performance.now() - t0 < 400)
+        throw new Error("Your browser is set to block controllers for this site. Click the icon left of the web address → Site settings → HID devices → Ask, then press Start again.");
+      throw new Error("No controller picked. Press Start, click “DualSense Wireless Controller” in the box that pops up, then Connect. Box empty? Use a USB cable that carries data, and close DS4Windows or DSX.");
+    }
+  }
+  try { if (!dev.opened) await dev.open(); }
+  catch (e) { throw new Error("Found the controller but couldn't open it (" + e.message + "). Close DS4Windows or DSX, unplug and replug the USB cable, then press Start again."); }
+  const outLen = reportBytes(dev, "outputReports", 0x02);
+  if (!outLen) throw new Error("The controller is on Bluetooth. Plug it in with a USB cable: Bluetooth can't carry the song.");
+  const data = new Uint8Array(outLen);
+  data[1] = 0x20 | 0x40; data[36] = 0x00; data[39] = 0x00;
+  await dev.sendReport(0x02, data);
+  P.motion.lsb = await gyroScale(dev);
+  dev.oninputreport = onReport;
+  P.dev = dev;
+  log("controller:", dev.productName, "| output report", outLen, "bytes | gyro", P.motion.lsb.toFixed(1), "LSB/deg/s");
+  setStep("pad", "ok", "connected (" + (dev.productName || "DualSense") + ")");
+}
+
+async function gyroScale(dev) {
+  try {
+    const dv = await dev.receiveFeatureReport(0x05);
+    const base = dv.byteLength >= 41 && dv.getUint8(0) === 0x05 ? 0 : -1;
+    const h = o => dv.getInt16(o + base, true);
+    const speed2x = h(19) + h(21);
+    const ranges = [h(7) - h(9), h(11) - h(13), h(15) - h(17)].filter(r => r > 0);
+    const v = ranges.reduce((a, b) => a + b, 0) / ranges.length / speed2x;
+    return v > 4 && v < 80 ? v : 16.4;
+  } catch (e) { log("calibration read failed, using default:", e.message); return 16.4; }
+}
+
+function onReport(e) {
+  if (e.reportId !== 0x01 || e.data.byteLength < 27) return;
+  const d = e.data;
+  const gyr = [d.getInt16(15, true), d.getInt16(17, true), d.getInt16(19, true)];
+  const acc = [d.getInt16(21, true), d.getInt16(23, true), d.getInt16(25, true)];
+  const now = performance.now() / 1000;
+  const act = P.motion.update(gyr, acc, now);
+  if (act) handleAction(act);
+  if ($("debug").checked && now - P.lastDbg > 0.5) {
+    P.lastDbg = now; const m = P.motion;
+    log(`${m.state} yaw ${m.yaw.toFixed(1)} deg, tilt ${m.tilt.toFixed(1)} deg, |a| ${m.lpMag.toFixed(2)} g`);
+  }
+}
+
+function handleAction(act) {
+  if (act.type === "play") {
+    if (play($("restart").checked)) log("▶", act.why, "from", fmt(A.offset));
+    else P.motion.stopped(performance.now() / 1000);
+  } else if (act.type === "pause") {
+    if (A.playing) { pause(); log("⏸", act.why, "at", fmt(A.offset)); }
+    lastStop = act.why;
+  }
+  refresh();
+}
+
+let lastStop = "";
+function onFinished() { P.motion.stopped(performance.now() / 1000); lastStop = "finished"; log("song finished"); refresh(); }
+
+const DB = {
+  open() { return new Promise((res, rej) => { const r = indexedDB.open("tablesong", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("songs"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async put(v, key = "current") { const db = await this.open(); return new Promise((res, rej) => {
+    const tx = db.transaction("songs", "readwrite"); tx.objectStore("songs").put(v, key);
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); },
+  async get(key = "current") { const db = await this.open(); return new Promise((res, rej) => {
+    const r = db.transaction("songs").objectStore("songs").get(key); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+};
+
+function setBuffer(mono, sr, name) {
+  const b = new AudioBuffer({ length: mono.length, sampleRate: sr, numberOfChannels: 1 });
+  b.copyToChannel(mono, 0);
+  if (A.playing) pause();
+  A.buffer = b; A.offset = 0; A.name = name;
+  setStep("song", "ok", `${name} (${fmt(b.duration)})`);
+  $("btn-test").disabled = false;
+  refresh();
+}
+
+const toI16 = x => { const p = new Int16Array(x.length);
+  for (let i = 0; i < x.length; i++) p[i] = Math.max(-32767, Math.min(32767, Math.round(x[i] * 32767))); return p; };
+const toF32 = p => { const f = new Float32Array(p.length); for (let i = 0; i < f.length; i++) f[i] = p[i] / 32767; return f; };
+let SRC = null;
+
+async function makeMix(src, backing, label) {
+  const t0 = performance.now(), prog = p => setStep("song", "warn", `${label} ${src.name}… ${Math.round(100 * p)}%`);
+  let mono;
+  if (src.kind === "stems") {
+    const g = Math.pow(10, backing / 20), mix = new Float32Array(src.L.length);
+    for (let i = 0; i < mix.length; i++) mix[i] = src.L[i] + g * src.R[i];
+    mono = await renderSong(mix, mix, src.sr, 0, prog);
+  } else if (src.kind === "mono") mono = await renderSong(src.L, src.L, src.sr, 0, prog);
+  else mono = await renderSong(src.L, src.R, src.sr, backing, prog);
+  log(`${label} ${src.name} in ${((performance.now() - t0) / 1000).toFixed(1)} s (voice vs music ${backing} dB)`);
+  return mono;
+}
+
+async function useMix(mono, sr, name) {
+  setBuffer(mono, sr, name);
+  try { await DB.put({ name, sr, pcm: toI16(mono), v: chainKey() }); log("song remembered in this browser"); }
+  catch (e) { log("could not store the song in the browser:", e.message); }
+}
+
+function updateRegen() {
+  $("btn-regen").disabled = !SRC;
+  $("regen-hint").textContent = !SRC ? "Choose a “(DualSense stems)” file or a stereo song first. The “table mix” file is already mixed."
+    : SRC.kind === "stems" ? "Remixes the separated voice and music."
+    : SRC.kind === "mono" ? "This file is mono: only the surface EQ is re-applied." : "Brings the voice forward from the stereo image.";
+}
+
+async function loadFile(file) {
+  const ctx = ensureContext();
+  setStep("song", "warn", "reading " + file.name + "…");
+  const raw = await file.arrayBuffer();
+  const ab = await ctx.decodeAudioData(raw);
+  const sr = ab.sampleRate, L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : L;
+  const name = file.name.replace(/\.[^.]+$/, "");
+  const premade = /dualsense table mix/i.test(file.name);
+  const backing = +$("backing").value;
+  let mono;
+  if (premade) {
+    SRC = null; mono = new Float32Array(L);
+    log("pre-made table mix:", file.name);
+  } else if (ab.numberOfChannels < 2) {
+    SRC = { kind: "mono", name, sr, L: new Float32Array(L), R: new Float32Array(0) };
+    log("this file is mono: the balance slider can't separate anything, only the surface EQ applies");
+    mono = await makeMix(SRC, 0, "preparing");
+  } else {
+    SRC = { kind: /dualsense stems/i.test(file.name) ? "stems" : "stereo", name, sr, L: new Float32Array(L), R: new Float32Array(R) };
+    mono = await makeMix(SRC, backing, "preparing");
+  }
+  await useMix(mono, sr, name);
+  if (!premade && (!SRC || SRC.kind !== "stems"))
+    setStep("song", "warn", `${name} isn't a stems FLAC, so the voice can't be raised. For the lyrics on top, choose a “(DualSense stems).flac” file.`);
+  try { await DB.put(SRC && { kind: SRC.kind, name, sr, L: toI16(SRC.L), R: toI16(SRC.R) }, "source"); }
+  catch (e) { log("could not store the source for remixing:", e.message); }
+  updateRegen();
+}
+
+async function restoreSong() {
+  try {
+    const s = await DB.get();
+    if (!s) return;
+    setBuffer(toF32(s.pcm), s.sr, s.name);
+    log("restored song from this browser:", s.name);
+    const src = await DB.get("source");
+    if (src) SRC = { kind: src.kind, name: src.name, sr: src.sr, L: toF32(src.L), R: toF32(src.R) };
+    if (SRC && s.v !== chainKey()) {
+      log("the sound settings changed since this song was made - re-making it");
+      updateRegen(); await regenerate();
+    }
+    if (!/dualsense (table mix|stems)/i.test(s.name))
+      setStep("song", "warn", `${s.name} isn't a stems FLAC, so the voice can't be raised. For the lyrics on top, choose a “(DualSense stems).flac” file.`);
+  } catch (e) { log("no stored song:", e.message); }
+  updateRegen();
+}
+
+async function regenerate() {
+  if (!SRC) return;
+  const wasPlaying = A.playing, at = position();
+  $("btn-regen").disabled = true;
+  try {
+    const mono = await makeMix(SRC, +$("backing").value, "remixing");
+    await useMix(mono, SRC.sr, SRC.name);
+    if (at < A.buffer.duration - 0.1) A.offset = at;
+    if (wasPlaying && play(false)) P.motion.forcePlaying(performance.now() / 1000);
+  } catch (e) { setStep("song", "bad", "couldn't remix: " + e.message); log(e.stack || e); }
+  updateRegen(); refresh();
+}
+
+function refresh() {
+  const need = [];
+  if (!P.dev) need.push("connect the controller");
+  if (!A.ready) need.push("set up the sound output");
+  if (!A.buffer) need.push("choose a song");
+  const bad = ["pad", "out", "song"].find(k => ERR[k]);
+  if (need.length && bad) {
+    setBig({ pad: "Controller problem", out: "Sound output problem", song: "Song problem" }[bad], ERR[bad]);
+  }
+  else if (need.length) {
+    const tip = !A.buffer && P.dev && A.ready ? " Click “Choose song…”." : "";
+    setBig("Almost ready", "Still needed: " + need.join(", ") + "." + tip);
+  }
+  else if (A.playing) { setBig("Playing", `${fmt(position())} / ${fmt(A.buffer.duration)}`); }
+  else if (lastStop && lastStop !== "finished") { setBig("Paused at " + fmt(A.offset), lastStop + ". Put it down to continue."); }
+  else if (lastStop === "finished") { setBig("Song finished", "Pick it up and put it down to play again."); }
+  else setBig("Ready", "Put the controller down in the middle of the table.");
+  drawSeek();
+}
+setInterval(() => { if (A.playing) refresh(); }, 250);
+P.motion.canPlay = () => !!(A.buffer && A.ready) && !CAL.active && !MIC.running && !AB.playing;
+
+$("btn-start").addEventListener("click", async () => {
+  ensureContext();
+  try { if (!P.dev) await connectPad(); }
+  catch (e) { setStep("pad", "bad", e.message); log("controller:", e.message); }
+  try { if (!A.ready) await setupOutput(); }
+  catch (e) { setStep("out", "bad", e.message); log("sound output:", e.message); }
+  if (!A.buffer) $("file").click();
+  refresh();
+});
+$("btn-file").addEventListener("click", () => $("file").click());
+
+let dragT = null;
+function drawSeek() {
+  const d = A.buffer ? A.buffer.duration : 0, t = dragT !== null ? dragT : (A.buffer ? position() : 0);
+  const p = d ? Math.max(0, Math.min(1, t / d)) : 0;
+  $("barfill").style.width = (100 * p).toFixed(2) + "%";
+  $("knob").style.left = (100 * p).toFixed(2) + "%";
+  $("t-now").textContent = fmt(t); $("t-len").textContent = fmt(d);
+  const s = $("seek"); s.classList.toggle("off", !d);
+  s.setAttribute("aria-valuemax", Math.round(d)); s.setAttribute("aria-valuenow", Math.round(t));
+  s.setAttribute("aria-valuetext", `${fmt(t)} of ${fmt(d)}`);
+}
+function seekTo(t) {
+  if (!A.buffer) return;
+  t = Math.max(0, Math.min(A.buffer.duration - 0.05, t));
+  if (A.playing) { pause(); A.offset = t; play(false); } else A.offset = t;
+  if (lastStop === "finished") lastStop = "";
+  log("⏩ jumped to", fmt(t));
+  refresh();
+}
+(() => {
+  const s = $("seek");
+  const timeAt = x => { const r = s.getBoundingClientRect(); return Math.max(0, Math.min(1, (x - r.left) / r.width)) * A.buffer.duration; };
+  const tipAt = x => { const r = s.getBoundingClientRect(), t = timeAt(x);
+    $("seektip").textContent = fmt(t); $("seektip").style.left = Math.max(18, Math.min(r.width - 18, x - r.left)) + "px"; return t; };
+  s.addEventListener("pointermove", e => { if (!A.buffer) return; const t = tipAt(e.clientX); if (dragT !== null) { dragT = t; drawSeek(); } });
+  s.addEventListener("pointerdown", e => {
+    if (!A.buffer || e.button !== 0) return;
+    s.setPointerCapture(e.pointerId); s.classList.add("drag"); dragT = tipAt(e.clientX); drawSeek();
+  });
+  const end = e => { if (dragT === null) return; const t = dragT; dragT = null; s.classList.remove("drag"); seekTo(t); };
+  s.addEventListener("pointerup", end);
+  s.addEventListener("pointercancel", () => { dragT = null; s.classList.remove("drag"); drawSeek(); });
+  s.addEventListener("keydown", e => {
+    if (!A.buffer) return;
+    const step = { ArrowLeft: -5, ArrowRight: 5, ArrowDown: -5, ArrowUp: 5 }[e.key];
+    if (step) { e.preventDefault(); seekTo(position() + step); }
+    else if (e.key === "Home") { e.preventDefault(); seekTo(0); }
+    else if (e.key === "End") { e.preventDefault(); seekTo(A.buffer.duration - 1); }
+  });
+})();
+$("preset").addEventListener("change", async e => {
+  const url = e.target.value, title = e.target.selectedOptions[0].textContent;
+  if (!url) return;
+  e.target.disabled = true;
+  try {
+    setStep("song", "warn", "downloading " + title + "…");
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("download failed (" + r.status + ")");
+    await loadFile(new File([await r.blob()], title + " (DualSense stems).flac"));
+  } catch (err) { setStep("song", "bad", "couldn't load " + title + ": " + err.message); log(err.stack || err); }
+  e.target.disabled = false; e.target.value = ""; refresh();
+});
+$("file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { await loadFile(f); } catch (err) { setStep("song", "bad", "couldn't read that file: " + err.message); log(err.stack || err); }
+  e.target.value = "";
+});
+$("btn-test").addEventListener("click", () => {
+  if (CAL.active || MIC.running) { $("cal-box").open = true; calMsg("Finish or cancel the calibration first.", true); return; }
+  abStop();
+  ensureContext();
+  const now = performance.now() / 1000;
+  if (A.playing) { pause(); P.motion.stopped(now); lastStop = "paused with the button"; }
+  else if (play(false)) { P.motion.forcePlaying(now); lastStop = ""; }
+  refresh();
+});
+$("vol").addEventListener("input", e => { if (A.master) A.master.gain.value = +e.target.value; $("vol-v").textContent = Math.round(100 * e.target.value) + "%"; });
+$("backing").addEventListener("input", e => { $("backing-v").textContent = e.target.value + " dB"; });
+$("btn-regen").addEventListener("click", regenerate);
+try { $("keep").checked = localStorage.getItem("rs-keep") === "1"; } catch (e) {}
+P.motion.keep = $("keep").checked;
+$("keep").addEventListener("change", e => {
+  P.motion.keep = e.target.checked;
+  try { localStorage.setItem("rs-keep", e.target.checked ? "1" : "0"); } catch (err) {}
+  log(e.target.checked ? "keep playing when picked up: ON" : "keep playing when picked up: OFF");
+});
+
+const CAL = { active: false, i: 0, notes: [], playing: false, timer: null, bus: null, voices: [], nextAt: 0 };
+const CAL_AMP = 0.25, CAL_BEEP = 0.5, CAL_GAP = 0.3, CAL_REST = 0.65;
+const CAL_CYCLE = CAL_BEEP + CAL_GAP + CAL_BEEP + CAL_REST;
+
+function calMsg(text, bad) { const m = $("cal-msg"); m.textContent = text || ""; m.className = "hint" + (bad ? " msg-bad" : ""); }
+
+function showCalState() {
+  const s = surface(), use = calChoice(s), cal = loadCal(s, use), src = eqCorrections().source;
+  const mic = loadMic(s), ear = loadEar(s), def = loadDefault(s), k = eqStrength(s, use);
+  const when = c => new Date(c.date).toLocaleString(), kindOf = c => c.kind === "mic" ? "microphone" : "by-ear";
+  $("use-base").checked = s === "base";
+  $("cal-surface").textContent = SURF_NAMES[s];
+  $("cal-status").textContent = (use === "default" ? `Using the default calibration from the website (${kindOf(cal)}, ${when(cal)}).`
+    : src === "mic" ? `Using the microphone calibration from ${when(cal)}.`
+    : src === "ear" ? `Using the by-ear calibration from ${when(cal)}.`
+    : src === "built-in" ? "No calibration in use: the built-in measurement of a table."
+    : "No calibration in use: the sound is neutral. Calibrate it once for the best sound.")
+    + (k !== 1 ? ` EQ strength ${Math.round(100 * k)}%.` : "");
+  const sel = $("cal-use");
+  sel.innerHTML = (def ? `<option value="default">Default calibration from the website</option>` : "")
+    + (mic ? `<option value="mic">Microphone calibration (${when(mic)})</option>` : "")
+    + (ear ? `<option value="ear">By-ear calibration (${when(ear)})</option>` : "")
+    + `<option value="none">${s === "table" ? "No calibration (built-in table sound)" : "No calibration (neutral sound)"}</option>`;
+  sel.value = use; sel.disabled = !mic && !ear && !def;
+  $("base-state").textContent = s !== "base" ? "Off: the sound is set up for a table."
+    : use === "default" ? "On: using the default calibration for the base."
+    : cal ? `On: using your ${kindOf(cal)} calibration of the base from ${when(cal)}.`
+    : "On, but the base isn't calibrated yet. Press Start, then open “Calibrate” below (20 seconds with a microphone).";
+  const hasDef = DEFAULT_SURF.includes(s), d = DEFAULTS[s];
+  $("default-row").hidden = !hasDef;
+  if (hasDef) {
+    const sw = $("use-default"), st = $("default-state");
+    sw.checked = defaultOn(s) && !!def; sw.disabled = !def;
+    const own = ownChoice(s), ownTxt = own === "none" ? "no calibration (neutral sound)" : `your own ${own === "mic" ? "microphone" : "by-ear"} calibration`;
+    st.className = "hint" + (d.state === "error" ? " msg-bad" : "");
+    st.textContent = d.state === "loading" ? "Loading the default calibration from the website…"
+      : d.state === "missing" ? `There's no default calibration on the website yet. To add one: calibrate the base, press `
+        + `“Save as default file” under Calibrate, then upload ${DEFAULT_FILE(s)} on GitHub to the folder rumblesound/calibrations/.`
+      : d.state === "error" ? `Couldn't load the default calibration: ${d.msg}. Using ${ownTxt}.`
+      : sw.checked ? `On: songs use the default calibration (${kindOf(def)}, made ${when(def)}).`
+      : `Off: songs use ${ownTxt}.`;
+  }
+  $("btn-cal-reset").disabled = !cal || use === "default"; $("btn-cal-save").disabled = !cal;
+  $("btn-cal-default").hidden = !hasDef; $("btn-cal-default").disabled = !cal;
+  abOptions();
+}
+
+async function soundSettingsChanged(why) {
+  showCalState(); log(why);
+  if (CAL.active) return;
+  if (SRC) await regenerate();
+  else if (A.buffer) setStep("song", "warn", /dualsense table mix/i.test(A.name || "")
+    ? "This file was already mixed by the PC app, so the sound settings don't change it."
+    : "Choose the song again to use the new sound settings.");
+}
+
+function calCanRun() {
+  if (!P.dev) return "Press Start first: the controller isn't connected.";
+  if (!A.ready) return "Press Start first: the sound output isn't set up.";
+  if (A.channels !== 4) return "The sound output isn't the controller's motors right now, so the beeps would come out of a speaker. Fix the sound output first (see Help).";
+  return "";
+}
+
+function calVoice(ctx, dest, f, amp, t0) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), fade = 0.03, t1 = t0 + CAL_BEEP;
+  o.frequency.value = f; o.connect(g); g.connect(dest);
+  const env = a => { g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(a, t0 + fade);
+                     g.gain.setValueAtTime(a, t1 - fade); g.gain.linearRampToValueAtTime(0, t1); };
+  env(amp); o.start(t0); o.stop(t1 + 0.02);
+  return { o, g, t0, env };
+}
+const testAmp = n => n.none ? 0.98 : Math.min(0.98, CAL_AMP * Math.pow(10, n.adj / 20));
+function calPair(ctx, dest, t0, n) {
+  return [Object.assign(calVoice(ctx, dest, midiHz(CAL_REF), CAL_AMP, t0), { test: false }),
+          Object.assign(calVoice(ctx, dest, midiHz(n.m), testAmp(n), t0 + CAL_BEEP + CAL_GAP), { test: true })];
+}
+
+function calPlay(on) {
+  if (on && !CAL.playing) {
+    const why = calCanRun(); if (why) { calMsg(why, true); return; }
+    const ctx = ensureContext(), bus = ctx.createGain();
+    bus.connect(A.master);
+    CAL.bus = bus; CAL.playing = true; CAL.nextAt = ctx.currentTime + 0.12;
+    const tick = () => {
+      if (!CAL.playing || CAL.bus !== bus) return;
+      while (CAL.nextAt < ctx.currentTime + 0.4) {
+        for (const v of calPair(ctx, bus, CAL.nextAt, CAL.notes[CAL.i])) {
+          CAL.voices.push(v); v.o.onended = () => { CAL.voices = CAL.voices.filter(x => x !== v); };
+        }
+        CAL.nextAt += CAL_CYCLE;
+      }
+    };
+    tick(); CAL.timer = setInterval(tick, 100);
+  } else if (!on && CAL.playing) {
+    CAL.playing = false; clearInterval(CAL.timer); CAL.timer = null;
+    const t = A.ctx.currentTime, bus = CAL.bus;
+    bus.gain.setValueAtTime(1, t); bus.gain.linearRampToValueAtTime(0, t + 0.03);
+    for (const v of CAL.voices) { try { v.o.stop(t + 0.05); } catch (e) {} }
+    CAL.voices = []; CAL.bus = null;
+    setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 300);
+  }
+  if (CAL.active) calShow();
+}
+function calUpdatePending() {
+  if (!A.ctx) return;
+  const now = A.ctx.currentTime, n = CAL.notes[CAL.i];
+  for (const v of CAL.voices) if (v.test && v.t0 > now + 0.02) v.env(testAmp(n));
+}
+
+function calShow() {
+  const n = CAL.notes[CAL.i], last = CAL.i === CAL.notes.length - 1;
+  $("cal-dots").innerHTML = CAL.notes.map((_, k) => `<span class="${k < CAL.i ? "done" : k === CAL.i ? "now" : ""}"></span>`).join("");
+  $("cal-note").textContent = `Beep ${CAL.i + 1} of ${CAL.notes.length}`;
+  $("cal-what").textContent = `Reference: ${noteName(CAL_REF)} (${Math.round(midiHz(CAL_REF))} Hz) · test: ${noteName(n.m)} (${Math.round(midiHz(n.m))} Hz)`;
+  $("cal-adj").value = n.adj; $("cal-adj").disabled = n.none;
+  $("cal-adj-v").textContent = (n.adj > 0 ? "+" : "") + n.adj + " dB";
+  $("cal-buzz").checked = n.buzz; $("cal-none").checked = n.none;
+  $("btn-cal-back").disabled = CAL.i === 0;
+  $("btn-cal-next").textContent = last ? "Finish and save" : "Next";
+  $("btn-cal-play").textContent = CAL.playing ? "■ Stop beeps" : "▶ Play beeps";
+}
+
+function calStart() {
+  const why = calCanRun();
+  if (why) { calMsg(why, true); return; }
+  if (A.playing) { pause(); P.motion.stopped(performance.now() / 1000); lastStop = "paused for calibration"; refresh(); }
+  abStop();
+  const old = loadEar();
+  CAL.notes = CAL_NOTES.map(m => {
+    const o = old && old.notes.find(x => x.m === m);
+    return { m, adj: o ? Math.max(-18, Math.min(12, Math.round(o.adj))) : 0, buzz: !!(o && o.buzz), none: !!(o && o.none) };
+  });
+  CAL.active = true; CAL.i = 0;
+  $("cal-run").hidden = false; $("btn-cal").disabled = true;
+  calMsg(`Calibrating the ${SURF_IN_TEXT[surface()]}. Press “Play beeps”.`);
+  calShow();
+  log("calibration started for:", SURF_NAMES[surface()]);
+}
+function calEnd() { calPlay(false); CAL.active = false; $("cal-run").hidden = true; $("btn-cal").disabled = false; }
+
+function calFinish() {
+  const cal = { v: 1, ref: CAL_REF, surface: surface(), date: new Date().toISOString(),
+                notes: CAL.notes.map(n => ({ m: n.m, adj: n.adj, buzz: n.buzz, none: n.none })) };
+  calEnd();
+  const kept = store.set("rs-cal-" + cal.surface, JSON.stringify(cal));
+  store.set("rs-use-" + cal.surface, "ear"); useOwn(cal.surface);
+  calMsg(kept ? "Saved. Songs now use this calibration."
+              : "Using it now, but this browser won't keep it after closing. Press “Save to file” to keep a copy.", !kept);
+  soundSettingsChanged("calibration saved for: " + SURF_NAMES[cal.surface]);
+}
+
+function saveBlob(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+
+$("use-base").addEventListener("change", e => {
+  if (CAL.active) { calEnd(); calMsg("Calibration cancelled because the surface changed."); }
+  MIC.running = false; abStop(); $("ab-run").hidden = true;
+  store.set("rs-surface", e.target.checked ? "base" : "table");
+  soundSettingsChanged(e.target.checked ? "surface: 3D-printed base" : "surface: table");
+});
+$("btn-cal").addEventListener("click", () => { ensureContext(); calStart(); });
+$("btn-cal-play").addEventListener("click", () => { ensureContext(); calPlay(!CAL.playing); });
+$("cal-adj").addEventListener("input", e => {
+  const n = CAL.notes[CAL.i]; n.adj = +e.target.value;
+  $("cal-adj-v").textContent = (n.adj > 0 ? "+" : "") + n.adj + " dB"; calUpdatePending();
+});
+$("cal-buzz").addEventListener("change", e => { CAL.notes[CAL.i].buzz = e.target.checked; });
+$("cal-none").addEventListener("change", e => {
+  const n = CAL.notes[CAL.i]; n.none = e.target.checked; $("cal-adj").disabled = n.none; calUpdatePending();
+});
+function calGo(d) { const was = CAL.playing; if (was) calPlay(false); CAL.i += d; calShow(); if (was) calPlay(true); }
+$("btn-cal-back").addEventListener("click", () => { if (CAL.i > 0) calGo(-1); });
+$("btn-cal-next").addEventListener("click", () => { if (CAL.i < CAL.notes.length - 1) calGo(1); else calFinish(); });
+$("btn-cal-cancel").addEventListener("click", () => { calEnd(); calMsg("Cancelled. Nothing changed."); log("calibration cancelled"); });
+$("btn-cal-reset").addEventListener("click", () => {
+  const use = calChoice();
+  if (use === "default") { calMsg("The default calibration is on the website, so it can't be deleted here. Turn off “Use the default calibration” instead.", true); return; }
+  if (!loadCal() || !confirm(`Delete the ${use === "mic" ? "microphone" : "by-ear"} calibration for the ${SURF_IN_TEXT[surface()]}?`)) return;
+  store.set((use === "mic" ? "rs-mic-" : "rs-cal-") + surface(), null); store.set("rs-use-" + surface(), null);
+  calMsg("Calibration removed. Back to the default sound.");
+  soundSettingsChanged("calibration reset for: " + SURF_NAMES[surface()]);
+});
+$("btn-cal-save").addEventListener("click", () => {
+  const c = loadCal(); if (!c) return;
+  saveBlob(new Blob([JSON.stringify(c, null, 1)], { type: "application/json" }),
+           `rumblesound-${c.kind === "mic" ? "mic" : "by-ear"}-calibration-${surface()}-${String(c.date).slice(0, 10)}.json`);
+});
+$("btn-cal-load").addEventListener("click", () => $("cal-file").click());
+$("btn-cal-default").addEventListener("click", () => {
+  const s = surface(), use = calChoice(s), c = loadCal(s, use); if (!c || !DEFAULT_SURF.includes(s)) return;
+  const out = { ...c, surface: s, made: new Date().toISOString() }, k = eqStrength(s, use);
+  if (k !== 1) out.strength = k; else delete out.strength;
+  saveBlob(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }), DEFAULT_FILE(s));
+  calMsg(`Saved ${DEFAULT_FILE(s)}. Upload it on GitHub to the folder rumblesound/calibrations/ (Add file → Upload files, `
+    + `replace the old one if there is one). The website updates in about a minute.`);
+  log("default calibration file saved:", DEFAULT_FILE(s));
+});
+$("use-default").addEventListener("change", e => {
+  const s = surface(); store.set("rs-default-" + s, e.target.checked ? "1" : "0");
+  soundSettingsChanged(e.target.checked ? "using the default calibration" : "default calibration off: using your own");
+});
+$("cal-file").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const c = JSON.parse(await f.text());
+    if (!validCal(c)) throw new Error("it isn't a RumbleSound calibration file");
+    if (typeof c.date !== "string" || isNaN(Date.parse(c.date))) c.date = new Date().toISOString();
+    c.surface = surface();
+    store.set((c.kind === "mic" ? "rs-mic-" : "rs-cal-") + c.surface, JSON.stringify(c));
+    store.set("rs-use-" + c.surface, c.kind === "mic" ? "mic" : "ear"); useOwn(c.surface);
+    calMsg(`Loaded ${f.name} for the ${SURF_IN_TEXT[c.surface]}.`);
+    soundSettingsChanged("calibration loaded from " + f.name);
+  } catch (err) { calMsg("Couldn't load that file: " + err.message, true); }
+});
+
+const MODEL_URL = "https://raw.githubusercontent.com/megapixelistaken/megapixel.is-a.dev/main/rumblesound/models/";
+function modelMsg(text, cls) { const m = $("model-msg"); m.textContent = text; m.className = "hint" + (cls ? " " + cls : ""); }
+async function fetchModel(file, onProgress) {
+  const url = MODEL_URL + file, ac = new AbortController(), timer = setTimeout(() => ac.abort(), 30000);
+  let r;
+  try { r = await fetch(url, { signal: ac.signal, cache: "no-store" }); }
+  catch (e) {
+    throw new Error(e.name === "AbortError" ? "GitHub didn't answer within 30 seconds. Check your internet connection and try again."
+      : "Couldn't reach GitHub (raw.githubusercontent.com). Check your internet connection, or GitHub may be down right now.");
+  } finally { clearTimeout(timer); }
+  if (r.status === 404) throw new Error("GitHub says this file doesn't exist (404). It may have been moved or deleted from the repository: " + url);
+  if (!r.ok) throw new Error(`GitHub answered with an error (${r.status}${r.statusText ? " " + r.statusText : ""}). Try again later.`);
+  const total = +r.headers.get("content-length") || 0;
+  let blob;
+  if (r.body && total) {
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      parts.push(value); got += value.length; if (onProgress) onProgress(Math.min(1, got / total));
+    }
+    blob = new Blob(parts, { type: "model/stl" });
+  } else blob = await r.blob();
+  const head = blob.size >= 84 ? new DataView(await blob.slice(0, 84).arrayBuffer()) : null;
+  if (!head || 84 + 50 * head.getUint32(80, true) !== blob.size)
+    throw new Error(`The file from GitHub isn't a complete 3D model (${blob.size} bytes). Try again later.`);
+  return blob;
+}
+const BOWL_HINT = "Print it flat side down: no supports, no raft, 100% infill, PLA.";
+function modelHint() { const o = $("model-pick").selectedOptions[0]; return (o && o.dataset.hint) || BOWL_HINT; }
+modelMsg("Downloads the .stl from GitHub. " + modelHint());
+$("model-pick").addEventListener("change", () => modelMsg("Downloads the .stl from GitHub. " + modelHint()));
+$("btn-model").addEventListener("click", async () => {
+  const file = $("model-pick").value, b = $("btn-model");
+  b.disabled = true; modelMsg("Downloading from GitHub…");
+  try {
+    const blob = await fetchModel(file, p => modelMsg(`Downloading from GitHub… ${Math.round(100 * p)}%`));
+    saveBlob(blob, file);
+    modelMsg(`Downloaded ${file} (${(blob.size / 1048576).toFixed(1)} MB). ${modelHint()}`, "msg-ok");
+    log("3D model downloaded from GitHub:", file);
+  } catch (e) { modelMsg(e.message, "msg-bad"); log("3D model download:", e.message); }
+  b.disabled = false;
+});
+$("cal-use").addEventListener("change", e => {
+  const s = surface();
+  if (e.target.value === "default") store.set("rs-default-" + s, "1");
+  else { store.set("rs-use-" + s, e.target.value); useOwn(s); }
+  soundSettingsChanged("calibration in use: " + e.target.selectedOptions[0].textContent);
+});
+
+const MIC = { running: false };
+const MIC_NOTES = []; for (let m = 36; m <= 84; m += 2) MIC_NOTES.push(m);
+const MIC_AMP = 0.5, MIC_STEP = 0.7, MIC_QUIET = 1.5;
+function micMsg(t, cls) { const m = $("mic-msg"); m.textContent = t || ""; m.className = "hint" + (cls ? " " + cls : ""); }
+async function listMics() {
+  try {
+    const devs = (await navigator.mediaDevices.enumerateDevices())
+      .filter(d => d.kind === "audioinput" && d.deviceId && d.deviceId !== "default" && d.deviceId !== "communications");
+    const sel = $("mic-pick"), want = sel.value || store.get("rs-mic-dev") || "";
+    sel.innerHTML = `<option value="">Default microphone</option>` + devs.map(d =>
+      `<option value="${d.deviceId.replace(/"/g, "")}">${(d.label || "Microphone").replace(/[<>&"]/g, "")}</option>`).join("");
+    if ([...sel.options].some(o => o.value === want)) sel.value = want;
+  } catch (e) {}
+}
+function toneAmp(x, a, n, f, sr) {
+  const w = 2 * Math.PI * f / sr; let re = 0, im = 0, ws = 0;
+  for (let i = 0; i < n; i++) {
+    const h = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1)), v = x[a + i] * h;
+    re += v * Math.cos(w * i); im -= v * Math.sin(w * i); ws += h;
+  }
+  return 2 * Math.hypot(re, im) / ws;
+}
+function analyseMic(x, sr, idx, t0) {
+  const W = Math.round(0.2 * sr);
+  const rms = a => { let e = 0; for (let i = 0; i < W; i++) e += x[a + i] * x[a + i]; return Math.sqrt(e / W); };
+  const quiet = [];
+  for (let a = Math.max(0, idx(t0 - MIC_QUIET + 0.15)); a + W <= idx(t0 - 0.1); a += Math.round(0.1 * sr)) quiet.push(a);
+  if (!quiet.length) throw new Error("The recording started too late. Try again.");
+  const noiseRms = Math.min(...quiet.map(rms));
+  const notes = MIC_NOTES.map((m, k) => {
+    const f = midiHz(m), t = t0 + k * MIC_STEP;
+    let amp = 0, at = -1;
+    for (let dt = -0.1; dt <= 0.55; dt += 0.025) {
+      const a = idx(t + dt); if (a < 0 || a + W > x.length) continue;
+      const v = toneAmp(x, a, W, f, sr); if (v > amp) { amp = v; at = a; }
+    }
+    let noise = 0; for (const a of quiet) noise = Math.max(noise, toneAmp(x, a, W, f, sr));
+    const tot = at >= 0 ? rms(at) : 0;
+    const harm = Math.max(0, Math.min(1, (amp * amp / 2) / Math.max(1e-12, tot * tot - noiseRms * noiseRms)));
+    return { m, amp, noise, harm, heard: amp > 2 * noise && amp > 1e-5 };
+  });
+  return { notes, noiseRms };
+}
+const medianOf = a => { a = a.slice().sort((x, y) => x - y); return a.length % 2 ? a[(a.length - 1) / 2] : 0.5 * (a[a.length / 2 - 1] + a[a.length / 2]); };
+function micToCal(res, s, label) {
+  const heard = res.notes.filter(n => n.heard), lv = n => 20 * Math.log10(n.amp), med = medianOf(heard.map(lv));
+  return { v: 1, kind: "mic", surface: s, date: new Date().toISOString(), mic: label,
+    notes: res.notes.map(n => ({ m: n.m, adj: n.heard ? +Math.max(-39, Math.min(39, med - lv(n))).toFixed(2) : 0,
+      harm: +n.harm.toFixed(3), none: !n.heard, buzz: n.heard && n.harm < 0.4 })) };
+}
+async function micMeasure() {
+  if (MIC.running) return;
+  const why = calCanRun(); if (why) { micMsg(why, "msg-bad"); return; }
+  if (CAL.active) { micMsg("Finish or cancel the by-ear calibration first.", "msg-bad"); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micMsg("This browser can't use a microphone on this page.", "msg-bad"); return; }
+  if (A.playing) { pause(); P.motion.stopped(performance.now() / 1000); lastStop = "paused for calibration"; refresh(); }
+  abStop();
+  MIC.running = true; $("btn-mic").disabled = true; $("mic-bar").style.width = "0";
+  const ctx = ensureContext(), s = surface(), dev = $("mic-pick").value;
+  let stream = null, srcN = null, proc = null, mute = null, bus = null;
+  try {
+    micMsg("Asking for the microphone…");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: dev ? { exact: dev } : undefined,
+        echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch (e) {
+      throw new Error(e.name === "NotAllowedError" ? "The microphone was blocked. Click the icon left of the web address, allow the microphone, then try again."
+        : "Couldn't open the microphone (" + e.message + "). Check it's plugged in and picked above.");
+    }
+    const label = (stream.getAudioTracks()[0] || {}).label || "microphone";
+    await listMics(); if (dev) store.set("rs-mic-dev", dev);
+    srcN = ctx.createMediaStreamSource(stream);
+    proc = ctx.createScriptProcessor(4096, 1, 1); mute = ctx.createGain(); mute.gain.value = 0;
+    srcN.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+    const chunks = [];
+    proc.onaudioprocess = e => chunks.push({ t: e.playbackTime, d: new Float32Array(e.inputBuffer.getChannelData(0)) });
+    bus = ctx.createGain(); bus.connect(A.master);
+    const t0 = ctx.currentTime + MIC_QUIET + 0.3;
+    MIC_NOTES.forEach((m, k) => calVoice(ctx, bus, midiHz(m), MIC_AMP, t0 + k * MIC_STEP));
+    const tEnd = t0 + MIC_NOTES.length * MIC_STEP + 0.7, tBeg = ctx.currentTime;
+    micMsg(`Measuring with ${label}… keep quiet for about ${Math.round(tEnd - tBeg)} seconds.`);
+    while (ctx.currentTime < tEnd) {
+      if (!MIC.running) throw new Error("Stopped.");
+      $("mic-bar").style.width = (100 * (ctx.currentTime - tBeg) / (tEnd - tBeg)).toFixed(1) + "%";
+      await new Promise(r => setTimeout(r, 100));
+    }
+    proc.onaudioprocess = null;
+    const sr = ctx.sampleRate, n = chunks.reduce((a, c) => a + c.d.length, 0);
+    if (n < sr * 3) throw new Error("The microphone sent no sound. Check it's plugged in and picked above.");
+    const x = new Float32Array(n); let o = 0; for (const c of chunks) { x.set(c.d, o); o += c.d.length; }
+    const T0 = chunks[0].t - 4096 / sr;
+    const res = analyseMic(x, sr, t => Math.round((t - T0) * sr), t0);
+    const heard = res.notes.filter(q => q.heard).length;
+    if (heard < 8) throw new Error(`The microphone only picked up ${heard} of ${MIC_NOTES.length} notes. Move it closer (10-30 cm), make the room quieter, and check the controller's volume is 100% in Windows.`);
+    const cal = micToCal(res, s, label);
+    const kept = store.set("rs-mic-" + s, JSON.stringify(cal)); store.set("rs-use-" + s, "mic"); useOwn(s);
+    const rattly = cal.notes.filter(q => q.buzz).map(q => Math.round(midiHz(q.m)) + " Hz");
+    $("mic-bar").style.width = "100%";
+    micMsg(`Done: heard ${heard} of ${MIC_NOTES.length} notes` + (rattly.length ? `, rattle around ${rattly.join(", ")} (turned down)` : "")
+      + (kept ? ". Songs now use this calibration." : ". This browser won't keep it after closing: press “Save to file”."), kept ? "msg-ok" : "msg-bad");
+    log("mic calibration (" + label + "):", cal.notes.map(q => `${Math.round(midiHz(q.m))}Hz ${q.none ? "-" : (-q.adj).toFixed(1) + "dB"}${q.buzz ? "*" : ""}`).join(" "));
+    await soundSettingsChanged("microphone calibration saved for: " + SURF_NAMES[s]);
+  } catch (e) { micMsg(e.message, "msg-bad"); log("mic calibration:", e.message); }
+  finally {
+    if (proc) { proc.onaudioprocess = null; try { proc.disconnect(); } catch (e) {} }
+    if (srcN) try { srcN.disconnect(); } catch (e) {}
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (bus) { const t = ctx.currentTime; bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.03);
+               setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 300); }
+    if (mute) setTimeout(() => { try { mute.disconnect(); } catch (e) {} }, 300);
+    MIC.running = false; $("btn-mic").disabled = false;
+  }
+}
+$("btn-mic").addEventListener("click", () => { ensureContext(); micMeasure(); });
+$("mic-pick").addEventListener("change", e => store.set("rs-mic-dev", e.target.value || null));
+if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) listMics();
+
+const AB = { a: null, b: null, opt: null, playing: false, src: null, bus: null };
+function abMsg(t, bad) { const m = $("ab-msg"); m.textContent = t || ""; m.className = "hint" + (bad ? " msg-bad" : ""); }
+function abVariants() {
+  const s = surface(), use = calChoice(s), k = eqStrength(s, use), mic = loadMic(s), ear = loadEar(s);
+  const b = +$("backing").value, cur = { use, strength: k, backing: b }, out = [];
+  const own = ownChoice(s), def = loadDefault(s);
+  if (def) {
+    const D = { use: "default", strength: eqStrength(s, "default"), backing: b }, O = { use: own, strength: eqStrength(s, own), backing: b };
+    const on = own === "mic" ? "your microphone calibration" : own === "ear" ? "your by-ear calibration" : "no calibration";
+    out.push(use === "default" ? { id: "default", label: "Default vs your own calibration", A: D, B: O, desc: `A = default calibration (now), B = ${on}` }
+                               : { id: "default", label: "Your own vs default calibration", A: O, B: D, desc: `A = ${on} (now), B = default calibration` });
+  }
+  const nm = u => u === "default" ? "default calibration" : u === "mic" ? "microphone calibration" : u === "ear" ? "by-ear calibration" : s === "table" ? "built-in table sound" : "no calibration";
+  if (use !== "none" && !(use === "default" && own === "none")) out.push({ id: "cal", label: "Calibration on vs off", A: cur, B: { ...cur, use: "none" }, desc: `A = ${nm(use)}, B = ${nm("none")}` });
+  if (mic && ear) out.push({ id: "kind", label: "Microphone vs by-ear calibration", A: { ...cur, use: "mic", strength: eqStrength(s, "mic") }, B: { ...cur, use: "ear", strength: eqStrength(s, "ear") }, desc: "A = microphone calibration, B = by-ear calibration" });
+  if (eqCorrections().source !== "neutral") {
+    const up = Math.min(2, +(k * 1.5).toFixed(2)), dn = Math.max(0.25, +(k * 0.6).toFixed(2));
+    if (up > k) out.push({ id: "strong", label: "EQ: now vs stronger", A: cur, B: { ...cur, strength: up }, desc: `A = EQ ${Math.round(100 * k)}% (now), B = ${Math.round(100 * up)}%` });
+    if (dn < k) out.push({ id: "gentle", label: "EQ: now vs gentler", A: cur, B: { ...cur, strength: dn }, desc: `A = EQ ${Math.round(100 * k)}% (now), B = ${Math.round(100 * dn)}%` });
+  }
+  if (!SRC || SRC.kind !== "mono") {
+    if (b > -20) out.push({ id: "voice", label: "Voice: now vs louder", A: cur, B: { ...cur, backing: Math.max(-20, b - 6) }, desc: `A = music ${b} dB (now), B = ${Math.max(-20, b - 6)} dB (more voice)` });
+    if (b < 0) out.push({ id: "music", label: "Voice: now vs more music", A: cur, B: { ...cur, backing: Math.min(0, b + 6) }, desc: `A = music ${b} dB (now), B = ${Math.min(0, b + 6)} dB (more music)` });
+  }
+  return out;
+}
+function abOptions() {
+  const sel = $("ab-what"), was = sel.value, opts = abVariants();
+  sel.innerHTML = opts.map(o => `<option value="${o.id}">${o.label}</option>`).join("");
+  if (opts.some(o => o.id === was)) sel.value = was;
+  const o = opts.find(x => x.id === sel.value);
+  $("ab-desc").textContent = o ? o.desc : "";
+}
+function abStop() {
+  AB.playing = false;
+  const s = AB.src, bus = AB.bus; AB.src = null; AB.bus = null;
+  if (bus && A.ctx) {
+    const t = A.ctx.currentTime;
+    bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.03);
+    if (s) { s.onended = null; try { s.stop(t + 0.05); } catch (e) {} }
+    setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 300);
+  }
+  if (!$("ab-run").hidden) abMsg("Pick the one that sounds better: Keep A or Keep B.");
+}
+async function abClip(v, st, len) {
+  const sr = SRC.sr, a = Math.round(st * sr), b = Math.min(SRC.L.length, a + Math.round(len * sr));
+  EQ_OVERRIDE = { use: v.use, strength: v.strength };
+  try {
+    if (SRC.kind === "stems") {
+      const g = Math.pow(10, v.backing / 20), mix = new Float32Array(b - a);
+      for (let i = 0; i < mix.length; i++) mix[i] = SRC.L[a + i] + g * SRC.R[a + i];
+      return await renderSong(mix, mix, sr, 0);
+    }
+    if (SRC.kind === "mono") { const L = SRC.L.subarray(a, b); return await renderSong(L, L, sr, 0); }
+    return await renderSong(SRC.L.subarray(a, b), SRC.R.subarray(a, b), sr, v.backing);
+  } finally { EQ_OVERRIDE = null; }
+}
+async function abMake() {
+  if (!SRC) { abMsg("Choose a song first: one from Ready songs, a stems FLAC or a stereo song.", true); return; }
+  if (CAL.active || MIC.running) { abMsg("Finish the calibration first.", true); return; }
+  const opt = abVariants().find(o => o.id === $("ab-what").value); if (!opt) return;
+  abStop(); $("btn-ab-make").disabled = true; $("ab-run").hidden = true; abMsg("Making A and B…");
+  try {
+    const dur = SRC.L.length / SRC.sr, len = Math.min(14, dur), pos = A.buffer ? position() : 0;
+    const st = Math.max(0, Math.min(dur - len, pos > 5 ? pos : Math.min(30, dur * 0.3)));
+    const xa = await abClip(opt.A, st, len), xb = await abClip(opt.B, st, len);
+    const rms = x => { let e = 0; for (let i = 0; i < x.length; i++) e += x[i] * x[i]; return Math.sqrt(e / x.length) || 1e-9; };
+    const peak = x => { let p = 0; for (let i = 0; i < x.length; i++) p = Math.max(p, Math.abs(x[i])); return p; };
+    let ga = 1, gb = rms(xa) / rms(xb);
+    const over = Math.max(peak(xa) * ga, peak(xb) * gb) / 0.98; if (over > 1) { ga /= over; gb /= over; }
+    const buf = (x, g) => {
+      const fo = Math.round(0.04 * SRC.sr), y = new Float32Array(x.length);
+      for (let i = 0; i < x.length; i++) y[i] = x[i] * g * Math.min(1, i / fo, (x.length - 1 - i) / fo);
+      const B = new AudioBuffer({ length: y.length, sampleRate: SRC.sr, numberOfChannels: 1 }); B.copyToChannel(y, 0); return B;
+    };
+    AB.a = buf(xa, ga); AB.b = buf(xb, gb); AB.opt = opt;
+    $("ab-run").hidden = false;
+    abMsg(`Ready: ${fmt(st)}-${fmt(st + len)} of ${SRC.name}. ${opt.desc}. Play both, then keep the better one.`);
+    log("A/B made:", opt.label, "|", opt.desc);
+  } catch (e) { abMsg("Couldn't make A and B: " + e.message, true); log(e.stack || e); }
+  $("btn-ab-make").disabled = false;
+}
+function abPlay(seq) {
+  if (!AB.a) return;
+  const why = calCanRun(); if (why) { abMsg(why, true); return; }
+  abStop();
+  if (A.playing) { pause(); P.motion.stopped(performance.now() / 1000); lastStop = "paused for the A/B test"; refresh(); }
+  const ctx = ensureContext(), bus = ctx.createGain(); bus.connect(A.master);
+  AB.bus = bus; AB.playing = true;
+  let k = 0;
+  const next = () => {
+    if (!AB.playing || AB.bus !== bus) return;
+    if (seq !== "alt" && k > 0) { AB.playing = false; abMsg("Pick the one that sounds better: Keep A or Keep B."); return; }
+    const w = seq === "alt" ? (k % 2 ? "b" : "a") : seq; k++;
+    const s = ctx.createBufferSource(); s.buffer = AB[w]; s.connect(bus);
+    s.onended = () => { if (AB.src === s) { AB.src = null; setTimeout(next, 700); } };
+    s.start(); AB.src = s;
+    abMsg(`Playing ${w.toUpperCase()}` + (seq === "alt" ? " (then the other one, until you press Stop)" : ""));
+  };
+  next();
+}
+function abKeep(w) {
+  const o = AB.opt; if (!o) return;
+  const v = w === "a" ? o.A : o.B, s = surface();
+  abStop(); $("ab-run").hidden = true;
+  if (v.use === "default") store.set("rs-default-" + s, "1");
+  else { store.set("rs-use-" + s, v.use); useOwn(s); }
+  const d = v.use === "default" ? loadDefault(s) : null, base = d && +d.strength >= 0.25 && +d.strength <= 2 ? +d.strength : 1;
+  store.set((v.use === "default" ? "rs-eqstr-default-" : "rs-eqstr-") + s, v.strength === base ? null : String(v.strength));
+  $("backing").value = v.backing; $("backing-v").textContent = v.backing + " dB";
+  abMsg(`Kept ${w.toUpperCase()}. The whole song is being re-made that way.`);
+  soundSettingsChanged(`A/B test: kept ${w.toUpperCase()} (${o.label}: ${o.desc})`);
+}
+$("ab-what").addEventListener("change", () => { abStop(); $("ab-run").hidden = true; abOptions(); abMsg(""); });
+$("btn-ab-make").addEventListener("click", () => { ensureContext(); abMake(); });
+$("btn-ab-a").addEventListener("click", () => abPlay("a"));
+$("btn-ab-b").addEventListener("click", () => abPlay("b"));
+$("btn-ab-alt").addEventListener("click", () => abPlay("alt"));
+$("btn-ab-stop").addEventListener("click", () => { abStop(); });
+$("btn-ab-keepa").addEventListener("click", () => abKeep("a"));
+$("btn-ab-keepb").addEventListener("click", () => abKeep("b"));
+$("backing").addEventListener("change", abOptions);
+
+showCalState();
+
+$("vol-v").textContent = "100%"; $("backing-v").textContent = "-10 dB";
+if ("hid" in navigator) {
+  navigator.hid.addEventListener("disconnect", e => {
+    if (P.dev && e.device === P.dev) { pause(); P.dev = null; setStep("pad", "bad", "Disconnected. Plug the USB cable back in."); log("controller disconnected"); refresh(); }
+  });
+  navigator.hid.addEventListener("connect", e => {
+    if (!P.dev && isPad(e.device)) connectPad().catch(err => { setStep("pad", "bad", err.message); log("controller:", err.message); }).finally(refresh);
+  });
+}
+
+(() => {
+  let html = "";
+  if (location.protocol === "file:") html =
+    `<p><b>This page is open as a file</b> (its address starts with <code>file:///</code>). That works only while
+     <b>DualSense Wireless Controller</b> is your Windows default output (<b>Win + Ctrl + V</b>), because browsers hide
+     the other sound devices from files.</p>
+     <p class="hint">Or open it from its web address: <a href="https://megapixel.is-a.dev/rumblesound/"><code>megapixel.is-a.dev/rumblesound</code></a>.</p>`;
+  else if (inApp) html = `<p><b>This page is open inside another app.</b> Open it directly in Chrome, Edge or Chromium:
+     copy this page's address into the browser's address bar.</p>`;
+  else if (!("hid" in navigator)) html = `<p><b>This browser can't talk to the controller.</b> Use Chrome, Edge or
+     Chromium on a computer (not Firefox, Safari or a phone).</p>`;
+  if (html) { $("envwarn").innerHTML = html; $("envwarn").hidden = false; }
+})();
+
+(async () => {
+  await fetchDefaults(); showCalState();
+  await restoreSong();
+  try {
+    if ("hid" in navigator) {
+      const d = (await navigator.hid.getDevices()).find(x => x.vendorId === SONY && PIDS.includes(x.productId));
+      if (d) await connectPad();
+    }
+  } catch (e) { log("auto-connect:", e.message); }
+  refresh();
+})();
+
+if (document.documentElement.classList.contains("embed") && !framed && window.frameElement) {
+  window.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    const r = window.frameElement.getBoundingClientRect(), P2 = window.parent.PointerEvent;
+    window.parent.dispatchEvent(new P2("pointermove", { clientX: e.clientX + r.left, clientY: e.clientY + r.top, pointerType: "mouse" }));
+  }, { passive: true });
+}
+
+(() => {
+  const nav = document.querySelector("nav"); let lastY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (y > lastY && y > 80) nav.classList.add("hide"); else if (y < lastY) nav.classList.remove("hide");
+    lastY = y;
+  }, { passive: true });
+  window.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && e.clientY < 40) nav.classList.remove("hide"); });
+})();
+
+window.TS = { makeFFT, buildEQ, tableProcess, compress, highpass70, limitInPlace, renderSong, MotionLogic, reportBytes,
+              eqCorrections, chainKey, validCal, loadCal, calPair, fetchModel, CAL, CAL_NOTES, CAL_CYCLE,
+              analyseMic, micToCal, toneAmp, MIC_NOTES, MIC_STEP, MIC_QUIET, MIC_AMP, calVoice, abVariants, abClip, AB,
+              DEFAULTS, fetchDefaults, calChoice, ownChoice, eqStrength, abKeep };
+</script>
+</body>
+</html>

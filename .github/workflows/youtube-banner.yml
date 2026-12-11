@@ -1,0 +1,46 @@
+name: YouTube banner
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency: youtube-banner
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .github/youtube-banner
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: .github/youtube-banner/.last-count
+          key: yt-count-${{ github.run_id }}
+          restore-keys: yt-count-
+
+      - id: check
+        run: node update.mjs check
+
+      - if: steps.check.outputs.changed == 'true'
+        run: npm ci && npx playwright install --with-deps chromium
+
+      - if: steps.check.outputs.changed == 'true'
+        run: node update.mjs publish
+
+      - if: steps.check.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .github/youtube-banner/.last-count
+          key: yt-count-${{ github.run_id }}

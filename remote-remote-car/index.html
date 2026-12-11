@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote Remote Car | megapixel</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0a0b">
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b; --panel: #111113; --ink: #ececee; --muted: #8b8b93; --line: #212125;
+    --accent: #ff3b47; --accent-ink: #ffffff; --red-dim: rgba(255, 59, 71, 0.12);
+    --ok: #3fb950; --warn: #c9a24a; --ease: cubic-bezier(.2, .7, .2, 1); --bad: #ff3b47;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  ::selection { background: var(--accent); color: #fff; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans);
+         -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(10, 10, 11, 0.85); backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line); }
+  .links { display: flex; height: 38px; font: 500 13px var(--mono); color: var(--muted); }
+  .links a { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none;
+             border-left: 1px solid var(--line); transition: background .2s ease, color .2s ease; }
+  .links a:first-child { border-left: none; }
+  .links a.brand { flex: none; padding: 0 20px; }
+  .links { overflow-x: auto; scrollbar-width: none; } .links::-webkit-scrollbar { display: none; }
+  .links a { white-space: nowrap; padding: 0 12px; }
+  .links a.brand { padding: 0 20px; }
+  .links a:hover, .links a:focus-visible { color: var(--accent); background: var(--red-dim); }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; margin: 0 0 10px; letter-spacing: -0.03em; font-weight: 700; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 28px; font-size: 17px; max-width: 520px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 0 0 12px; }
+  .big { text-align: center; padding: 0; overflow: hidden; }
+  .term-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line);
+              font: 12px var(--mono); color: var(--muted); text-align: left; }
+  .tdot { width: 12px; height: 12px; border-radius: 50%; } .tdot.c { background: #ff5f57; }
+  .tdot.m { background: #febc2e; } .tdot.x { background: #28c840; } .term-bar span:last-child { margin-left: 10px; }
+  .big-body { padding: 24px 20px; }
+  #big { font: 500 24px var(--mono); margin: 0 0 6px; }
+  #bigsub { color: var(--muted); min-height: 1.5em; }
+  button { font: 500 15px var(--mono); border: 1px solid var(--accent); border-radius: 10px; padding: 12px 24px; cursor: pointer;
+           background: var(--accent); color: var(--accent-ink);
+           transition: transform .12s var(--ease), background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease); }
+  button.secondary { background: var(--panel); color: var(--ink); border-color: var(--line); }
+  button:not(:disabled):hover { background: #ff525d; border-color: #ff525d; }
+  button.secondary:not(:disabled):hover { background: #18181b; border-color: #34343a; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:not(:disabled):active { transform: scale(.98); }
+  button:disabled { opacity: .45; cursor: default; }
+  summary { font-family: var(--mono); cursor: pointer; font-weight: 500; padding: 4px 0; }
+  summary:hover { color: var(--muted); }
+  details { margin: 0 0 12px; } details .card { margin-top: 8px; }
+  footer { border-top: 1px solid var(--line); }
+  footer div { max-width: 880px; margin: 0 auto; padding: 22px 20px; display: flex; justify-content: space-between;
+               font: 13px var(--mono); color: var(--muted); }
+  footer a { text-decoration: none; } footer a:hover { color: var(--accent); }
+  .embed nav, .embed footer, .embed main > h1, .embed main > .sub { display: none; }
+  .embed main { max-width: none; padding: 0; } .embed body { background: transparent; overflow: hidden; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .steps { list-style: none; padding: 0; margin: 14px 0 0; }
+  .steps li { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; transform: translateY(1px); }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+  .steps .txt { color: var(--muted); } .steps b { color: var(--ink); font-weight: 500; }
+  .hint { color: var(--muted); font-size: 14px; }
+  .warnbox { border-left: 2px solid var(--warn); padding-left: 12px; }
+  #envwarn { border-left: 2px solid var(--warn); } #envwarn p { margin: 0 0 8px; } #envwarn p:last-child { margin: 0; }
+  pre#log { white-space: pre-wrap; font: 12px/1.45 ui-monospace, Consolas, monospace; color: var(--muted);
+            max-height: 220px; overflow: auto; margin: 0; }
+  ol.help li { margin: 4px 0; }
+  code { font: 14px var(--mono); overflow-wrap: anywhere; }
+  b { font-weight: 600; }
+  .msg-bad { color: var(--bad); } .msg-ok { color: var(--ok); }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 480px; margin: 6px auto 0; }
+  .pad button { background: var(--bg); color: var(--ink); border-color: var(--line); padding: 28px 8px; font-size: 18px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pad button:not(:disabled):hover { background: #18181b; border-color: #34343a; }
+  .pad button.on, .pad button.on:not(:disabled):hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .pad small { display: block; font: 400 12px var(--mono); color: var(--muted); margin-top: 4px; }
+  .pad button.on small { color: inherit; opacity: .8; }
+  #turn { font: 400 14px var(--sans); color: var(--muted); margin-top: 16px; text-align: center; }
+  @media (max-width: 480px) { #big { font-size: 20px; } .links { font-size: 11px; } button { padding: 12px 18px; }
+                              .pad button { padding: 24px 4px; font-size: 16px; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="links">
+    <a class="brand" href="/"><img src="/assets/logo.svg" alt="megapixel" width="103" height="18"></a>
+    <a href="/#about">About</a>
+    <a href="/#player">Terminal Player</a>
+    <a href="/#rumblesound">RumbleSound</a>
+    <a href="/#remote-remote-car">Remote Remote Car</a>
+    <a href="/#contact">Contact</a>
+  </div>
+</nav>
+<main>
+  <h1><em>Remote Remote Car</em></h1>
+  <p class="sub">Drive your PS5 controller around the table, using nothing but its own vibration motors.</p>
+
+  <div class="card" id="envwarn" role="alert" hidden></div>
+
+  <section class="card big" aria-live="polite">
+    <div class="term-bar"><span class="tdot c"></span><span class="tdot m"></span><span class="tdot x"></span><span>megapixel@dev: ~/remote-remote-car</span></div>
+    <div class="big-body">
+      <div id="big">Press Start</div>
+      <div id="bigsub">Controller on a USB cable, face down on a sheet of paper.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <button id="btn-start" type="button">Start</button>
+    </div>
+    <ul class="steps">
+      <li><span class="dot" id="d-pad"></span><span class="txt"><b>Controller</b> <span id="t-pad">not connected</span></span></li>
+      <li><span class="dot" id="d-out"></span><span class="txt"><b>Motors</b> <span id="t-out">not set up</span></span></li>
+    </ul>
+    <p class="warnbox hint" style="margin:12px 0 0"><b>Before you start:</b> make <b>DualSense Wireless Controller</b>
+      your Windows default sound output (press <b>Win + Ctrl + V</b> and pick it), so the motors get the signal and your
+      headphones don't. Switch back when you're done.</p>
+  </section>
+
+  <section class="card">
+    <div class="pad">
+      <button type="button" data-move="left" disabled>⟲ Left<small>hold</small></button>
+      <button type="button" data-move="go" disabled>↑ Push<small>hold</small></button>
+      <button type="button" data-move="right" disabled>Right ⟳<small>hold</small></button>
+    </div>
+    <div id="turn">Hold a button to move. Let go to stop. Keyboard: hold ← ↑ →.</div>
+    <div class="row" style="justify-content:center; margin-top:16px">
+      <button class="secondary" id="btn-tune" type="button" disabled>Auto-tune left / right</button>
+      <button class="secondary" id="btn-tune-reset" type="button" hidden>Reset to default</button>
+    </div>
+    <p class="hint" id="tune-info" style="margin:8px 0 0; text-align:center"></p>
+    <p class="hint" style="margin:12px 0 0; text-align:center">Best <b>face down</b> (thumbsticks on the table)
+      <b>on a sheet of paper</b>, in the middle of the table. It stops by itself after 15 seconds, or at once if it
+      tilts, is lifted or falls.</p>
+  </section>
+
+  <details>
+    <summary>Help</summary>
+    <div class="card">
+      <ol class="help">
+        <li>Plug the controller in with a USB data cable and make it the Windows default sound output (Win + Ctrl + V).</li>
+        <li>Turn it <b>face down</b> so the thumbsticks touch the table, on a sheet of paper. On a bare table it barely
+          moves; face up it only turns left.</li>
+        <li>Press <b>Start</b> and pick <i>DualSense Wireless Controller</i> in the box.</li>
+        <li>Hold <b>Left</b> or <b>Right</b> to spin it that way (one motor shoves it about 4-5° a second).
+          <b>Push</b> shakes both motors to slide it.</li>
+        <li>Both buttons turn it the same way? Which way it turns depends on exactly how it rests on the paper. Press
+          <b>Auto-tune left / right</b>: it tries 10 kinds of shaking (about 30 seconds), measures which way each one
+          turns the controller, and sets Left and Right to the best ones for where it is now. Run it again if you move it.</li>
+        <li>Nothing happens? Check the Motors line above says it's ready, and that no other app (RumbleSound, DSX,
+          DS4Windows) is using the controller.</li>
+      </ol>
+    </div>
+  </details>
+  <details>
+    <summary>Log</summary>
+    <div class="card"><pre id="log"></pre></div>
+  </details>
+</main>
+<footer><div><span>© megapixel</span><a href="/">← Back to megapixel.is-a.dev</a></div></footer>
+
+<script>
+"use strict";
+const SONY = 0x054C, PIDS = [0x0CE6, 0x0DF2];
+const ACCEL_1G = 8192;
+const $ = id => document.getElementById(id);
+const v3 = { norm: a => Math.hypot(a[0], a[1], a[2]), dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+             sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]] };
+const framed = (() => { try { return window.self !== window.top && window.top.location.origin !== location.origin; } catch (e) { return true; } })();
+const inApp = framed || /Electron\/|Claude\//.test(navigator.userAgent);
+const IN_APP_MSG = "This page is open inside another app. Open it directly in Chrome, Edge or Chromium.";
+
+function log(...a) {
+  const line = `[${new Date().toLocaleTimeString()}] ` + a.join(" ");
+  console.log(line); $("log").textContent = (line + "\n" + $("log").textContent).slice(0, 20000);
+}
+function setStep(which, cls, text) { $("d-" + which).className = "dot " + cls; $("t-" + which).textContent = text; }
+function setBig(t, sub) { $("big").textContent = t; if (sub !== undefined) $("bigsub").textContent = sub; }
+
+const P = { dev: null, lsb: 16.4, lp: null, bias: [0, 0, 0], last: null, stillSince: null };
+const isPad = d => d.vendorId === SONY && PIDS.includes(d.productId);
+function reportBytes(dev, kind, id) {
+  const walk = cols => { for (const c of cols || []) {
+      for (const r of c[kind] || []) if (r.reportId === id)
+        return (r.items || []).reduce((s, it) => s + it.reportSize * it.reportCount, 0) / 8;
+      const sub = walk(c.children); if (sub) return sub; } return 0; };
+  return walk(dev.collections);
+}
+async function gyroScale(dev) {
+  try {
+    const dv = await dev.receiveFeatureReport(0x05);
+    const base = dv.byteLength >= 41 && dv.getUint8(0) === 0x05 ? 0 : -1;
+    const h = o => dv.getInt16(o + base, true);
+    const speed2x = h(19) + h(21), ranges = [h(7) - h(9), h(11) - h(13), h(15) - h(17)].filter(r => r > 0);
+    const v = ranges.reduce((a, b) => a + b, 0) / ranges.length / speed2x;
+    return v > 4 && v < 80 ? v : 16.4;
+  } catch (e) { return 16.4; }
+}
+async function connectPad() {
+  if (!("hid" in navigator)) throw new Error(inApp ? IN_APP_MSG : "This browser can't talk to the controller. Use Chrome, Edge or Chromium on a computer.");
+  let dev = (await navigator.hid.getDevices()).find(isPad);
+  if (!dev) {
+    const t0 = performance.now(); let list;
+    try { list = await navigator.hid.requestDevice({ filters: PIDS.map(p => ({ vendorId: SONY, productId: p })) }); }
+    catch (e) { throw new Error(inApp || /policy/i.test(e.message) ? IN_APP_MSG : "The browser didn't show the device box (" + e.message + ")."); }
+    dev = list.find(isPad);
+    if (!dev) {
+      if (performance.now() - t0 < 400) throw new Error("Your browser blocks controllers for this site. Click the icon left of the address → Site settings → HID devices → Ask, then press Start again.");
+      throw new Error("No controller picked. Press Start and pick “DualSense Wireless Controller”. Box empty? Use a USB cable that carries data.");
+    }
+  }
+  try { if (!dev.opened) await dev.open(); }
+  catch (e) { throw new Error("Found the controller but couldn't open it (" + e.message + "). Close RumbleSound, DS4Windows or DSX, replug the cable, and press Start again."); }
+  const outLen = reportBytes(dev, "outputReports", 0x02);
+  if (!outLen) throw new Error("The controller is on Bluetooth. Plug it in with a USB cable.");
+  const data = new Uint8Array(outLen);
+  data[1] = 0x20 | 0x40; data[36] = 0x00; data[39] = 0x00;
+  await dev.sendReport(0x02, data);
+  P.lsb = await gyroScale(dev);
+  dev.oninputreport = onReport; P.dev = dev;
+  setStep("pad", "ok", "connected (" + (dev.productName || "DualSense") + ")");
+  log("controller:", dev.productName, "| gyro", P.lsb.toFixed(1), "LSB/deg/s");
+}
+function onReport(e) {
+  if (e.reportId !== 0x01 || e.data.byteLength < 27) return;
+  const d = e.data, now = performance.now() / 1000;
+  const gyr = [d.getInt16(15, true), d.getInt16(17, true), d.getInt16(19, true)];
+  const acc = [d.getInt16(21, true), d.getInt16(23, true), d.getInt16(25, true)];
+  const dt = P.last === null ? 0 : Math.min(now - P.last, 0.05); P.last = now;
+  if (!P.lp) P.lp = acc.slice();
+  else { const k = Math.min(1, dt / 0.06); for (let i = 0; i < 3; i++) P.lp[i] += (acc[i] - P.lp[i]) * k; }
+  if (!D.active) {
+    const rot = v3.norm(v3.sub(gyr, P.bias)) / P.lsb;
+    if (rot < 3 && Math.abs(v3.norm(P.lp) / ACCEL_1G - 1) < 0.05) {
+      if (P.stillSince === null) P.stillSince = now;
+      if (now - P.stillSince > 0.5) for (let i = 0; i < 3; i++) P.bias[i] += (gyr[i] - P.bias[i]) * 0.02;
+    } else P.stillSince = null;
+  }
+  driveCheck(gyr, now);
+}
+
+const A = { ctx: null, merger: null, ready: false };
+function ensureContext() {
+  if (!A.ctx) A.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+  if (A.ctx.state === "suspended") A.ctx.resume();
+  return A.ctx;
+}
+async function setupOutput() {
+  let ctx = ensureContext();
+  if (ctx.destination.maxChannelCount < 4) { try { await ctx.close(); } catch (e) {} A.ctx = null; ctx = ensureContext(); }
+  const n = ctx.destination.maxChannelCount;
+  log("default sound output gives", n, "channel(s); the motors need 4");
+  if (n < 4) throw new Error(`The default sound output has only ${n} channel${n === 1 ? "" : "s"}; the motors need 4. ` +
+    "Make “DualSense Wireless Controller” your Windows default output (Win + Ctrl + V), then reload this page and press Start.");
+  ctx.destination.channelCount = 4; ctx.destination.channelCountMode = "explicit"; ctx.destination.channelInterpretation = "discrete";
+  A.merger = ctx.createChannelMerger(4); A.merger.connect(ctx.destination);
+  A.ready = true; setStep("out", "ok", "ready (channels 3 + 4 → the two motors)");
+}
+
+const D = { active: null, src: null, gain: null, t0: 0, yaw: 0, up: null, timer: null, last: 0 };
+const DRIVE_MAX = 15;
+const MOVES = {
+  left:  { label: "Turning left",  f: 60, shape: "saw", ch: [2] },
+  right: { label: "Turning right", f: 60, shape: "saw", ch: [3] },
+  go:    { label: "Pushing",       f: 20, shape: "square", ch: [2, 3] },
+};
+function waveBuffer(ctx, f, shape) {
+  const n = Math.round(ctx.sampleRate / f), b = ctx.createBuffer(1, n, ctx.sampleRate), y = b.getChannelData(0);
+  for (let i = 0; i < n; i++) {
+    const p = i / n;
+    y[i] = shape === "square" ? (p < 0.5 ? 1 : -1) : (p < 0.95 ? p / 0.95 : 1 - (p - 0.95) / 0.05) * 2 - 1;
+  }
+  return b;
+}
+const turnText = deg => `${Math.abs(Math.round(deg))}° ${deg >= 0 ? "left" : "right"}`;
+function driveStart(kind) {
+  if (D.active === kind) return;
+  driveStop();
+  if (!P.dev || !A.ready) { setBig("Press Start first", "The controller and its motors need to be set up."); return; }
+  const mv = MOVES[kind], ctx = ensureContext();
+  const src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + 0.005;
+  src.buffer = waveBuffer(ctx, mv.f, mv.shape); src.loop = true; src.connect(g);
+  for (const c of mv.ch) g.connect(A.merger, 0, c);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.05);
+  src.start(t);
+  const n = P.lp ? v3.norm(P.lp) : 0;
+  Object.assign(D, { active: kind, src, gain: g, t0: performance.now() / 1000, yaw: 0, last: 0, up: n ? P.lp.map(v => v / n) : null });
+  D.timer = setTimeout(() => driveStop(`Stopped after ${DRIVE_MAX} seconds. Press again to keep going.`, false), DRIVE_MAX * 1000);
+  document.querySelectorAll(".pad button").forEach(b => b.classList.toggle("on", b.dataset.move === kind));
+  setBig(mv.label + "…", "Let go to stop.");
+  log("drive:", mv.label);
+}
+function driveStop(why, bad = true) {
+  clearTimeout(D.timer); D.timer = null;
+  const was = D.active; D.active = null;
+  document.querySelectorAll(".pad button").forEach(b => b.classList.remove("on"));
+  if (D.src && A.ctx) {
+    const t = A.ctx.currentTime, s = D.src, g = D.gain;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.03);
+    try { s.stop(t + 0.05); } catch (e) {}
+    setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 300);
+  }
+  D.src = null; D.gain = null;
+  if (was) {
+    setBig(why ? (bad ? "Stopped" : "Paused") : "Ready", why || "Hold a button to move.");
+    $("turn").textContent = "Last move: turned " + turnText(D.yaw);
+    $("turn").className = why && bad ? "msg-bad" : "";
+    log("stopped" + (why ? ": " + why : "") + ", turned " + D.yaw.toFixed(1) + " deg");
+  }
+}
+function driveCheck(gyr, now) {
+  if (!D.active || !P.lp) return;
+  const n = v3.norm(P.lp);
+  if (!D.up) D.up = P.lp.map(v => v / n);
+  if (D.last) D.yaw += v3.dot(v3.sub(gyr, P.bias), D.up) / P.lsb * Math.min(0.05, now - D.last);
+  D.last = now;
+  if (now - D.t0 > 0.25) $("turn").textContent = "Turned " + turnText(D.yaw);
+  if (now - D.t0 < 0.3) return;
+  const tilt = Math.acos(Math.max(-1, Math.min(1, v3.dot(P.lp, D.up) / n))) * 180 / Math.PI, g = n / ACCEL_1G;
+  if (g < 0.6) driveStop("It's falling! Put it back in the middle of the table.");
+  else if (tilt > 20 || g > 1.4) driveStop("It tilted or was lifted. Put it back flat.");
+}
+
+const DEFAULT_MOVES = JSON.parse(JSON.stringify(MOVES));
+const TUNE = { running: false, cancel: false };
+const TUNE_SECS = 2, TUNE_REST = 1.2, TUNE_MIN = 1;
+const TUNE_CANDIDATES = [
+  { f: 60, shape: "saw", ch: [2] }, { f: 60, shape: "saw", ch: [3] },
+  { f: 40, shape: "saw", ch: [2] }, { f: 40, shape: "saw", ch: [3] },
+  { f: 50, shape: "saw", ch: [2] }, { f: 50, shape: "saw", ch: [3] },
+  { f: 25, shape: "saw", ch: [2] }, { f: 25, shape: "saw", ch: [3] },
+  { f: 60, shape: "square", ch: [2, 3] }, { f: 30, shape: "square", ch: [2, 3] },
+];
+const specName = s => `${s.f} Hz ${s.shape === "square" ? "square wave" : "wave"} on ${s.ch.length === 2 ? "both motors" : s.ch[0] === 2 ? "the left motor" : "the right motor"}`;
+const validSpec = s => !!s && s.f >= 10 && s.f <= 100 && (s.shape === "saw" || s.shape === "square") &&
+  Array.isArray(s.ch) && s.ch.length >= 1 && s.ch.length <= 2 && s.ch.every(c => c === 2 || c === 3);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+};
+function showTune() {
+  const t = TUNE.saved;
+  $("tune-info").textContent = `Left = ${specName(MOVES.left)}. Right = ${specName(MOVES.right)}.`
+    + (t ? ` Auto-tuned ${new Date(t.date).toLocaleString()}.` : " (default)");
+  $("btn-tune-reset").hidden = !t;
+}
+function loadTune() {
+  try {
+    const t = JSON.parse(store.get("rrc-tune"));
+    if (t && validSpec(t.left) && validSpec(t.right)) {
+      MOVES.left = { label: "Turning left", f: t.left.f, shape: t.left.shape, ch: t.left.ch.slice() };
+      MOVES.right = { label: "Turning right", f: t.right.f, shape: t.right.shape, ch: t.right.ch.slice() };
+      TUNE.saved = t;
+    }
+  } catch (e) {}
+  showTune();
+}
+async function autoTune() {
+  if (TUNE.running) { TUNE.cancel = true; driveStop(); return; }
+  if (!P.dev || !A.ready) { setBig("Press Start first", "The controller and its motors need to be set up."); return; }
+  driveStop();
+  TUNE.running = true; TUNE.cancel = false; setPadEnabled(false);
+  $("btn-tune").disabled = false; $("btn-tune").textContent = "Stop auto-tune";
+  const res = [], n = TUNE_CANDIDATES.length;
+  log("auto-tune: start");
+  try {
+    for (let i = 0; i < n; i++) {
+      const c = TUNE_CANDIDATES[i];
+      MOVES.tune = { label: "Testing", ...c };
+      driveStart("tune");
+      setBig(`Auto-tune ${i + 1} / ${n}`, `Testing ${specName(c)}… keep it on the paper.`);
+      await sleep(TUNE_SECS * 1000);
+      if (TUNE.cancel) throw new Error("Auto-tune stopped. Left and Right didn't change.");
+      if (!D.active) throw new Error("Auto-tune stopped because the controller tilted, was lifted or fell. Left and Right didn't change.");
+      const rate = D.yaw / TUNE_SECS;
+      driveStop();
+      res.push({ ...c, rate });
+      log(`auto-tune: ${specName(c)} -> ${rate.toFixed(1)} deg/s ${rate >= 0 ? "left" : "right"}`);
+      if (i < n - 1) { await sleep(TUNE_REST * 1000); if (TUNE.cancel) throw new Error("Auto-tune stopped. Left and Right didn't change."); }
+    }
+    const L = res.filter(r => r.rate > TUNE_MIN).sort((a, b) => b.rate - a.rate)[0];
+    const R = res.filter(r => r.rate < -TUNE_MIN).sort((a, b) => a.rate - b.rate)[0];
+    const pick = r => ({ f: r.f, shape: r.shape, ch: r.ch.slice() });
+    if (L) MOVES.left = { label: "Turning left", ...pick(L) };
+    if (R) MOVES.right = { label: "Turning right", ...pick(R) };
+    if (L || R) {
+      TUNE.saved = { date: new Date().toISOString(), left: pick(MOVES.left), right: pick(MOVES.right) };
+      store.set("rrc-tune", JSON.stringify(TUNE.saved));
+    }
+    const dps = r => Math.abs(r.rate).toFixed(1) + "°/s";
+    const sub = (L ? `Left: ${specName(L)} (${dps(L)}). ` : "Nothing turned it left here. ")
+              + (R ? `Right: ${specName(R)} (${dps(R)}).` : "Nothing turned it right here.");
+    const both = L && R;
+    setBig(both ? "Tuned" : L || R ? "Half tuned" : "Couldn't tune",
+      sub + (both ? "" : " Flatten the paper, move the controller a little so it rests evenly on both thumbsticks, and try again."));
+    $("turn").textContent = ""; $("turn").className = both ? "msg-ok" : "msg-bad";
+    log("auto-tune: done |", sub);
+  } catch (e) {
+    driveStop(); setBig("Auto-tune stopped", e.message.replace(/^Auto-tune stopped\.? ?/, "")); log("auto-tune:", e.message);
+  } finally {
+    delete MOVES.tune; TUNE.running = false; TUNE.cancel = false;
+    $("btn-tune").textContent = "Auto-tune left / right";
+    setPadEnabled(!!(P.dev && A.ready)); showTune();
+  }
+}
+$("btn-tune").addEventListener("click", () => { ensureContext(); autoTune(); });
+$("btn-tune-reset").addEventListener("click", () => {
+  if (TUNE.running) return;
+  MOVES.left = JSON.parse(JSON.stringify(DEFAULT_MOVES.left)); MOVES.right = JSON.parse(JSON.stringify(DEFAULT_MOVES.right));
+  TUNE.saved = null; store.set("rrc-tune", null); showTune(); setBig("Ready", "Left and Right are back to the default.");
+});
+
+function setPadEnabled(on) {
+  document.querySelectorAll(".pad button").forEach(b => b.disabled = !on);
+  if (!TUNE.running) $("btn-tune").disabled = !on;
+}
+document.querySelectorAll(".pad button").forEach(b => {
+  b.addEventListener("pointerdown", e => { if (b.disabled) return; e.preventDefault(); b.setPointerCapture(e.pointerId); ensureContext(); driveStart(b.dataset.move); });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => { if (D.active === b.dataset.move) driveStop(); });
+  b.addEventListener("contextmenu", e => e.preventDefault());
+});
+const KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "go" };
+addEventListener("keydown", e => {
+  if (!KEYS[e.key] || !P.dev || !A.ready || TUNE.running) return;
+  e.preventDefault(); if (!e.repeat) { ensureContext(); driveStart(KEYS[e.key]); }
+});
+addEventListener("keyup", e => { if (KEYS[e.key] && D.active === KEYS[e.key]) driveStop(); });
+addEventListener("blur", () => driveStop());
+document.addEventListener("visibilitychange", () => { if (document.hidden) driveStop(); });
+
+$("btn-start").addEventListener("click", async () => {
+  const b = $("btn-start"); b.disabled = true;
+  try {
+    ensureContext();
+    if (!P.dev) { setStep("pad", "warn", "connecting…"); await connectPad(); }
+    if (!A.ready) await setupOutput();
+    setPadEnabled(true); b.textContent = "Connected";
+    setBig("Ready", "Hold Left, Push or Right (or the arrow keys).");
+  } catch (e) {
+    setBig("Can't start yet", e.message); log("start:", e.message);
+    if (!P.dev) setStep("pad", "bad", "not connected"); else setStep("out", "bad", "not ready");
+    b.disabled = false;
+  }
+});
+if ("hid" in navigator) navigator.hid.addEventListener("disconnect", e => {
+  if (P.dev && e.device === P.dev) {
+    driveStop(); P.dev = null; setPadEnabled(false);
+    $("btn-start").disabled = false; $("btn-start").textContent = "Start";
+    setStep("pad", "bad", "disconnected - plug it back in and press Start"); setBig("Disconnected", "Plug the USB cable back in, then press Start.");
+  }
+});
+(() => {
+  let html = "";
+  if (location.protocol === "file:") html = `<p><b>This page is open as a file.</b> Open it from
+     <a href="https://megapixel.is-a.dev/remote-remote-car/"><code>megapixel.is-a.dev/remote-remote-car</code></a> instead.</p>`;
+  else if (inApp) html = `<p><b>This page is open inside another app.</b> Open it directly in Chrome, Edge or Chromium.</p>`;
+  else if (!("hid" in navigator)) html = `<p><b>This browser can't talk to the controller.</b> Use Chrome, Edge or Chromium on a computer.</p>`;
+  if (html) { $("envwarn").innerHTML = html; $("envwarn").hidden = false; }
+})();
+loadTune();
+window.RC = { D, P, A, MOVES, TUNE, TUNE_CANDIDATES, waveBuffer, driveStart, driveStop, driveCheck, autoTune, loadTune, showTune, setPadEnabled };
+</script>
+</body>
+</html>
